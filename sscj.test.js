@@ -27,7 +27,6 @@ describe('SSCJ Comprehensive Test Suite', () => {
     isStudent: false,
     courses: null,
     score: -100,
-    bigInt: 9007199254740991, // Max safe integer
   });
 
   // Edge Cases

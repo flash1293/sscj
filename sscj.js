@@ -20,6 +20,14 @@ const ARRAY_TYPE_CODES = {
 };
 
 class SSCJ {
+  _zigzagEncode(n) {
+    return (n << 1) ^ (n >> 31);
+  }
+
+  _zigzagDecode(n) {
+    return (n >>> 1) ^ -(n & 1);
+  }
+
   constructor() {
     this.schemas = new Map();
     this.nextSchemaId = 1;
@@ -95,7 +103,11 @@ class SSCJ {
   _encodeValue(value, type) {
     switch (type) {
       case 'int32':
-        return Buffer.from(varint.encode(value));
+        return Buffer.from(varint.encode(this._zigzagEncode(value)));
+      case 'int64':
+        const int64Buf = Buffer.alloc(8);
+        int64Buf.writeBigInt64BE(BigInt(value), 0);
+        return int64Buf;
       case 'float64':
         const floatBuf = Buffer.alloc(8);
         floatBuf.writeDoubleBE(value, 0);
@@ -184,11 +196,12 @@ class SSCJ {
     }
     if (typeof value === 'number') {
       if (Number.isInteger(value)) {
-        // For simplicity, using int32 for all integers. A more robust
-        // implementation could check ranges for int64.
-        return 'int32';
+        if (value >= -2147483648 && value <= 2147483647) { // 2^31 - 1
+          return 'int32';
+        } else {
+          return 'int64';
+        }
       } else {
-        // JS numbers are float64
         return 'float64';
       }
     }
@@ -269,7 +282,10 @@ class SSCJ {
     switch (type) {
       case 'int32':
         const intValue = varint.decode(buffer, offset);
-        return { value: intValue, bytesRead: varint.decode.bytes };
+        return { value: this._zigzagDecode(intValue), bytesRead: varint.decode.bytes };
+      case 'int64':
+        const int64Value = buffer.readBigInt64BE(offset);
+        return { value: int64Value, bytesRead: varint.decode.bytes };
       case 'float64':
         const floatValue = buffer.readDoubleBE(offset);
         return { value: floatValue, bytesRead: 8 };
@@ -279,10 +295,10 @@ class SSCJ {
       case 'null':
         return { value: null, bytesRead: 0 };
       case 'string':
-        const strLen = varint.decode(buffer, offset);
+        const strByteLen = varint.decode(buffer, offset);
         const strOffset = offset + varint.decode.bytes;
-        const strValue = buffer.toString('utf-8', strOffset, strOffset + strLen);
-        return { value: strValue, bytesRead: varint.decode.bytes + strLen };
+        const strValue = buffer.toString('utf-8', strOffset, strOffset + strByteLen);
+        return { value: strValue, bytesRead: varint.decode.bytes + strByteLen };
       case 'object':
         const schemaId = varint.decode(buffer, offset);
         offset += varint.decode.bytes;
