@@ -96,12 +96,57 @@ class SSCJ {
     switch (type) {
       case 'int32':
         return Buffer.from(varint.encode(value));
+      case 'float64':
+        const floatBuf = Buffer.alloc(8);
+        floatBuf.writeDoubleBE(value, 0);
+        return floatBuf;
+      case 'bool':
+        const boolBuf = Buffer.alloc(1);
+        boolBuf.writeUInt8(value ? 1 : 0, 0);
+        return boolBuf;
+      case 'null':
+        return Buffer.alloc(0);
       case 'string':
-        const strLen = Buffer.from(varint.encode(value.length));
+        const byteLength = Buffer.byteLength(value, 'utf-8');
+        const strLen = Buffer.from(varint.encode(byteLength));
         const str = Buffer.from(value, 'utf-8');
         return Buffer.concat([strLen, str]);
+      case 'object':
+        const schemaId = this._getSchemaId(value);
+        const schema = this.schemas.get(schemaId);
+        const valuePayload = this._buildValuePayload(value, schema);
+        return Buffer.concat([Buffer.from(varint.encode(schemaId)), valuePayload]);
+      case 'array':
+        return this._encodeArray(value);
       default:
         throw new Error(`Unsupported type: ${type}`);
+    }
+  }
+
+  _encodeArray(arr) {
+    if (arr.length === 0) {
+      return Buffer.from([ARRAY_TYPE_CODES.mixed, 0]);
+    }
+
+    const firstType = this._inferType(arr[0]);
+    const isHomogeneous = arr.every(item => this._inferType(item) === firstType);
+
+    if (isHomogeneous) {
+      const typeCode = TYPE_CODES[firstType];
+      const header = Buffer.from([ARRAY_TYPE_CODES.homogeneous + typeCode]);
+      const length = Buffer.from(varint.encode(arr.length));
+      const values = arr.map(item => this._encodeValue(item, firstType));
+      return Buffer.concat([header, length, ...values]);
+    } else {
+      const header = Buffer.from([ARRAY_TYPE_CODES.mixed]);
+      const length = Buffer.from(varint.encode(arr.length));
+      const values = arr.map(item => {
+        const type = this._inferType(item);
+        const typeCode = Buffer.from([TYPE_CODES[type]]);
+        const value = this._encodeValue(item, type);
+        return Buffer.concat([typeCode, value]);
+      });
+      return Buffer.concat([header, length, ...values]);
     }
   }
 
@@ -206,6 +251,20 @@ class SSCJ {
     return obj;
   }
 
+  _parseValuePayloadWithBytes(buffer, offset, schema) {
+    const obj = {};
+    let totalBytesRead = 0;
+
+    for (const field of schema.fields) {
+      const { value, bytesRead } = this._decodeValue(buffer, offset, field.type);
+      obj[field.key] = value;
+      offset += bytesRead;
+      totalBytesRead += bytesRead;
+    }
+
+    return { obj, bytesRead: totalBytesRead };
+  }
+
   _decodeValue(buffer, offset, type) {
     switch (type) {
       case 'int32':
@@ -226,17 +285,47 @@ class SSCJ {
         return { value: strValue, bytesRead: varint.decode.bytes + strLen };
       case 'object':
         const schemaId = varint.decode(buffer, offset);
+        offset += varint.decode.bytes;
         const schema = this.schemas.get(schemaId);
-        const obj = this._parseValuePayload(buffer, offset + varint.decode.bytes, schema);
-        // This is a simplification. We need to calculate the actual bytes read.
-        // For now, we'll re-encode to get the length.
-        const encoded = this.encode(obj);
-        return { value: obj, bytesRead: encoded.length - 1 }; // -1 for header
+        const { obj, bytesRead } = this._parseValuePayloadWithBytes(buffer, offset, schema);
+        return { value: obj, bytesRead: varint.decode.bytes + bytesRead };
       case 'array':
         return this._decodeArray(buffer, offset);
       default:
         throw new Error(`Unsupported type: ${type}`);
     }
+  }
+
+  _decodeArray(buffer, offset) {
+    const arrayTypeCode = buffer.readUInt8(offset++);
+    const length = varint.decode(buffer, offset);
+    offset += varint.decode.bytes;
+
+    const arr = [];
+    let bytesRead = 1 + varint.decode.bytes;
+
+    if (arrayTypeCode >= ARRAY_TYPE_CODES.homogeneous && arrayTypeCode < ARRAY_TYPE_CODES.mixed) {
+      const typeCode = arrayTypeCode - ARRAY_TYPE_CODES.homogeneous;
+      const type = Object.keys(TYPE_CODES).find(key => TYPE_CODES[key] === typeCode);
+
+      for (let i = 0; i < length; i++) {
+        const { value, bytesRead: itemBytesRead } = this._decodeValue(buffer, offset, type);
+        arr.push(value);
+        offset += itemBytesRead;
+        bytesRead += itemBytesRead;
+      }
+    } else if (arrayTypeCode === ARRAY_TYPE_CODES.mixed) {
+      for (let i = 0; i < length; i++) {
+        const typeCode = buffer.readUInt8(offset++);
+        const type = Object.keys(TYPE_CODES).find(key => TYPE_CODES[key] === typeCode);
+        const { value, bytesRead: itemBytesRead } = this._decodeValue(buffer, offset, type);
+        arr.push(value);
+        offset += itemBytesRead;
+        bytesRead += 1 + itemBytesRead;
+      }
+    }
+
+    return { value: arr, bytesRead };
   }
 }
 
