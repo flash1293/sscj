@@ -1,0 +1,385 @@
+
+const varint = require('varint');
+
+const TYPE_CODES = {
+  int32: 0x00,
+  
+  float32: 0x02,
+  float64: 0x03,
+  string: 0x04,
+  bool: 0x05,
+  null: 0x06,
+  object: 0x07,
+  array: 0x08,
+};
+
+const ARRAY_TYPE_CODES = {
+  homogeneous: 0xA0,
+  object: 0xA7,
+  mixed: 0xAF,
+};
+
+class SSCJ {
+  _zigzagEncode(n) {
+    return (n << 1) ^ (n >> 31);
+  }
+
+  _zigzagDecode(n) {
+    return (n >>> 1) ^ -(n & 1);
+  }
+
+  constructor() {
+    this.schemas = new Map();
+    this.nextSchemaId = 1;
+    this.schemasSent = new Set();
+  }
+
+  encode(obj) {
+    const schemaId = this._getSchemaId(obj);
+    const schema = this.schemas.get(schemaId);
+
+    let header;
+    let schemaDef;
+
+    if (this.schemasSent.has(schemaId)) {
+      // Schema already sent, only send schema ID
+      header = this._buildHeader(false, false, false, false, 1); // S=0
+      schemaDef = Buffer.from(varint.encode(schemaId));
+    } else {
+      // Schema not sent, send full schema definition
+      header = this._buildHeader(false, true, false, false, 1); // S=1
+      schemaDef = this._buildSchemaDef(schema);
+      this.schemasSent.add(schemaId);
+    }
+
+    const valuePayload = this._buildValuePayload(obj, schema);
+
+    return Buffer.concat([header, schemaDef, valuePayload]);
+  }
+
+  decode(buffer) {
+    const header = this._parseHeader(buffer.readUInt8(0));
+    let offset = 1;
+
+    let schema;
+    if (header.schema) {
+      const schemaInfo = this._parseSchemaDef(buffer, offset);
+      schema = schemaInfo.schema;
+      offset = schemaInfo.offset;
+      this.schemas.set(schema.id, schema);
+    } else {
+      const schemaId = varint.decode(buffer, offset);
+      offset += varint.decode.bytes;
+      schema = this.schemas.get(schemaId);
+    }
+
+    const obj = this._parseValuePayload(buffer, offset, schema);
+
+    return obj;
+  }
+
+  _buildHeader(compression, schema, dictionary, delta, version) {
+    const cBit = compression ? 0b10000000 : 0;
+    const sBit = schema ? 0b01000000 : 0;
+    const dBit = dictionary ? 0b00100000 : 0;
+    const deltaBit = delta ? 0b00010000 : 0;
+    const versionBits = version & 0b00001111;
+
+    const header = Buffer.alloc(1);
+    header.writeUInt8(cBit | sBit | dBit | deltaBit | versionBits, 0);
+    return header;
+  }
+
+  _buildSchemaDef(schema) {
+    const schemaId = Buffer.from(varint.encode(schema.id));
+    const fieldCount = Buffer.from(varint.encode(schema.fields.length));
+
+    const fieldDefs = schema.fields.map(field => {
+      const keyLength = Buffer.from(varint.encode(field.key.length));
+      const key = Buffer.from(field.key, 'utf-8');
+      const typeCode = Buffer.from([TYPE_CODES[field.type]]);
+      return Buffer.concat([keyLength, key, typeCode]);
+    });
+
+    return Buffer.concat([schemaId, fieldCount, ...fieldDefs]);
+  }
+
+  _buildValuePayload(obj, schema) {
+    const values = schema.fields.map(field => {
+      const value = obj[field.key];
+      return this._encodeValue(value, field.type);
+    });
+
+    return Buffer.concat(values);
+  }
+
+  _encodeValue(value, type) {
+    switch (type) {
+      case 'int32':
+        return Buffer.from(varint.encode(this._zigzagEncode(value)));
+      
+      case 'float64':
+        const floatBuf = Buffer.alloc(8);
+        floatBuf.writeDoubleBE(value, 0);
+        return floatBuf;
+      case 'bool':
+        const boolBuf = Buffer.alloc(1);
+        boolBuf.writeUInt8(value ? 1 : 0, 0);
+        return boolBuf;
+      case 'null':
+        return Buffer.alloc(0);
+      case 'string':
+        const byteLength = Buffer.byteLength(value, 'utf-8');
+        const strLen = Buffer.from(varint.encode(byteLength));
+        const str = Buffer.from(value, 'utf-8');
+        return Buffer.concat([strLen, str]);
+      case 'object':
+        const innerSchemaId = this._getSchemaId(value);
+        const innerSchema = this.schemas.get(innerSchemaId);
+
+        let innerHeader;
+        let innerSchemaDef;
+
+        if (this.schemasSent.has(innerSchemaId)) {
+          innerHeader = this._buildHeader(false, false, false, false, 1); // S=0
+          innerSchemaDef = Buffer.from(varint.encode(innerSchemaId));
+        } else {
+          innerHeader = this._buildHeader(false, true, false, false, 1); // S=1
+          innerSchemaDef = this._buildSchemaDef(innerSchema);
+          this.schemasSent.add(innerSchemaId);
+        }
+
+        const innerValuePayload = this._buildValuePayload(value, innerSchema);
+        return Buffer.concat([innerHeader, innerSchemaDef, innerValuePayload]);
+      case 'array':
+        return this._encodeArray(value);
+      default:
+        throw new Error(`Unsupported type: ${type}`);
+    }
+  }
+
+  _encodeArray(arr) {
+    if (arr.length === 0) {
+      return Buffer.from([ARRAY_TYPE_CODES.mixed, 0]);
+    }
+
+    const firstType = this._inferType(arr[0]);
+    const isHomogeneous = arr.every(item => this._inferType(item) === firstType);
+
+    if (isHomogeneous) {
+      const typeCode = TYPE_CODES[firstType];
+      const header = Buffer.from([ARRAY_TYPE_CODES.homogeneous + typeCode]);
+      const length = Buffer.from(varint.encode(arr.length));
+      const values = arr.map(item => this._encodeValue(item, firstType));
+      return Buffer.concat([header, length, ...values]);
+    } else {
+      const header = Buffer.from([ARRAY_TYPE_CODES.mixed]);
+      
+      const length = Buffer.from(varint.encode(arr.length));
+      const values = arr.map(item => {
+        const type = this._inferType(item);
+        const typeCode = Buffer.from([TYPE_CODES[type]]);
+        
+        const value = this._encodeValue(item, type);
+        return Buffer.concat([typeCode, value]);
+      });
+      return Buffer.concat([header, length, ...values]);
+    }
+  }
+
+  _getSchemaId(obj) {
+    const keys = Object.keys(obj).sort();
+    const currentFields = keys.map(key => ({
+      key,
+      type: this._inferType(obj[key]),
+    }));
+
+    for (const [id, schema] of this.schemas.entries()) {
+      if (schema.fields.length === currentFields.length &&
+          schema.fields.every((sField, i) => sField.key === currentFields[i].key && sField.type === currentFields[i].type)) {
+        return id;
+      }
+    }
+
+    const newSchemaId = this.nextSchemaId++;
+    this.schemas.set(newSchemaId, {
+      id: newSchemaId,
+      fields: currentFields,
+    });
+
+    return newSchemaId;
+  }
+
+  _inferType(value) {
+    if (value === null) {
+      return 'null';
+    }
+    if (typeof value === 'boolean') {
+      return 'bool';
+    }
+    if (typeof value === 'number') {
+      if (Number.isInteger(value)) {
+        if (value >= -2147483648 && value <= 2147483647) { // 2^31 - 1
+          return 'int32';
+        } else {
+          return 'float64';
+        }
+      } else {
+        return 'float64';
+      }
+    }
+    if (typeof value === 'string') {
+      return 'string';
+    }
+    if (Array.isArray(value)) {
+      return 'array';
+    }
+    if (typeof value === 'object') {
+      return 'object';
+    }
+    throw new Error(`Could not infer type for value: ${value}`);
+  }
+
+  _parseHeader(byte) {
+    return {
+      compression: (byte & 0b10000000) !== 0,
+      schema: (byte & 0b01000000) !== 0,
+      dictionary: (byte & 0b00100000) !== 0,
+      delta: (byte & 0b00010000) !== 0,
+      version: byte & 0b00001111,
+    };
+  }
+
+  _parseSchemaDef(buffer, offset) {
+    const id = varint.decode(buffer, offset);
+    offset += varint.decode.bytes;
+
+    const fieldCount = varint.decode(buffer, offset);
+    offset += varint.decode.bytes;
+
+    const fields = [];
+    for (let i = 0; i < fieldCount; i++) {
+      const keyLength = varint.decode(buffer, offset);
+      offset += varint.decode.bytes;
+
+      const key = buffer.toString('utf-8', offset, offset + keyLength);
+      offset += keyLength;
+
+      const typeCode = buffer.readUInt8(offset++);
+      const type = Object.keys(TYPE_CODES).find(key => TYPE_CODES[key] === typeCode);
+      fields.push({ key, type });
+    }
+
+    return {
+      schema: { id, fields, key: fields.map(f => f.key).sort().join(',') },
+      offset,
+    };
+  }
+
+  _parseValuePayload(buffer, offset, schema) {
+    const obj = {};
+    for (const field of schema.fields) {
+      const { value, bytesRead } = this._decodeValue(buffer, offset, field.type);
+      obj[field.key] = value;
+      offset += bytesRead;
+    }
+
+    return obj;
+  }
+
+  _parseValuePayloadWithBytes(buffer, offset, schema) {
+    const obj = {};
+    let totalBytesRead = 0;
+
+    for (const field of schema.fields) {
+      const { value, bytesRead } = this._decodeValue(buffer, offset, field.type);
+      obj[field.key] = value;
+      offset += bytesRead;
+      totalBytesRead += bytesRead;
+    }
+
+    return { obj, bytesRead: totalBytesRead };
+  }
+
+  _decodeValue(buffer, offset, type) {
+    switch (type) {
+      case 'int32':
+        const intValue = varint.decode(buffer, offset);
+        return { value: this._zigzagDecode(intValue), bytesRead: varint.decode.bytes };
+      
+      case 'float64':
+        const floatValue = buffer.readDoubleBE(offset);
+        return { value: floatValue, bytesRead: 8 };
+      case 'bool':
+        const boolValue = buffer.readUInt8(offset) === 1;
+        return { value: boolValue, bytesRead: 1 };
+      case 'null':
+        return { value: null, bytesRead: 0 };
+      case 'string':
+        const strByteLen = varint.decode(buffer, offset);
+        const strOffset = offset + varint.decode.bytes;
+        const strValue = buffer.toString('utf-8', strOffset, strOffset + strByteLen);
+        return { value: strValue, bytesRead: varint.decode.bytes + strByteLen };
+      case 'object':
+        const objHeaderByte = buffer.readUInt8(offset++);
+        const objHeader = this._parseHeader(objHeaderByte);
+        let objSchema;
+        let objBytesRead = 1; // For the header byte
+
+        if (objHeader.schema) {
+          const schemaInfo = this._parseSchemaDef(buffer, offset);
+          objSchema = schemaInfo.schema;
+          const schemaDefBytesRead = schemaInfo.offset - offset;
+          offset = schemaInfo.offset;
+          objBytesRead += schemaDefBytesRead;
+          this.schemas.set(objSchema.id, objSchema);
+        } else {
+          const schemaId = varint.decode(buffer, offset);
+          offset += varint.decode.bytes;
+          objBytesRead += varint.decode.bytes;
+          objSchema = this.schemas.get(schemaId);
+        }
+
+        const { obj, bytesRead } = this._parseValuePayloadWithBytes(buffer, offset, objSchema);
+        return { value: obj, bytesRead: objBytesRead + bytesRead };
+      case 'array':
+        return this._decodeArray(buffer, offset);
+      default:
+        throw new Error(`Unsupported type: ${type}`);
+    }
+  }
+
+  _decodeArray(buffer, offset) {
+    const arrayTypeCode = buffer.readUInt8(offset++);
+    const length = varint.decode(buffer, offset);
+    offset += varint.decode.bytes;
+
+    const arr = [];
+    let bytesRead = 1 + varint.decode.bytes;
+
+    if (arrayTypeCode >= ARRAY_TYPE_CODES.homogeneous && arrayTypeCode < ARRAY_TYPE_CODES.mixed) {
+      const typeCode = arrayTypeCode - ARRAY_TYPE_CODES.homogeneous;
+      const type = Object.keys(TYPE_CODES).find(key => TYPE_CODES[key] === typeCode);
+
+      for (let i = 0; i < length; i++) {
+        const { value, bytesRead: itemBytesRead } = this._decodeValue(buffer, offset, type);
+        arr.push(value);
+        offset += itemBytesRead;
+        bytesRead += itemBytesRead;
+      }
+    } else if (arrayTypeCode === ARRAY_TYPE_CODES.mixed) {
+      for (let i = 0; i < length; i++) {
+        const typeCode = buffer.readUInt8(offset++);
+        const type = Object.keys(TYPE_CODES).find(key => TYPE_CODES[key] === typeCode);
+        const { value, bytesRead: itemBytesRead } = this._decodeValue(buffer, offset, type);
+        arr.push(value);
+        offset += itemBytesRead;
+        bytesRead += 1 + itemBytesRead;
+      }
+    }
+
+    return { value: arr, bytesRead };
+  }
+}
+
+module.exports = SSCJ;

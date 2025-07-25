@@ -1,16 +1,21 @@
 {
   "name": "sscj",
   "version": "1.0.0",
-  "main": "sscj.js",
+  "main": "index.js",
   "scripts": {
-    "test": "jest"
+    "test": "jest",
+    "start": "node server.js"
   },
   "keywords": [],
   "author": "",
   "license": "ISC",
   "description": "",
   "dependencies": {
+    "express": "^5.1.0",
     "jest": "^29.7.0",
     "varint": "^6.0.0"
+  },
+  "devDependencies": {
+    "axios": "^1.11.0"
   }
 }
