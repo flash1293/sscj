@@ -168,9 +168,8 @@ class SSCJ {
     if (firstType === 'int32' || firstType === 'float64') {
       if (firstType === 'int32') {
         for (let i = 1; i < arr.length; i++) {
-                    if (typeof arr[i] !== 'number' || !Number.isInteger(arr[i]) || 
+          if (typeof arr[i] !== 'number' || !Number.isInteger(arr[i]) || 
               arr[i] < -2147483648 || arr[i] > 2147483647) {
-
             isHomogeneous = false;
             break;
           }
@@ -191,8 +190,27 @@ class SSCJ {
       const typeCode = TYPE_CODES[firstType];
       const header = Buffer.from([ARRAY_TYPE_CODES.homogeneous + typeCode]);
       const length = Buffer.from(varint.encode(arr.length));
-      const values = arr.map(item => this._encodeValue(item, firstType));
-      return Buffer.concat([header, length, ...values]);
+
+      // Bulk encoding for large int32/float64 arrays
+      if (firstType === 'int32' && arr.length > 10) {
+        // Write all as 4-byte big-endian ints (no varint/zigzag)
+        const buf = Buffer.allocUnsafe(arr.length * 4);
+        for (let i = 0; i < arr.length; i++) {
+          buf.writeInt32LE(arr[i], i * 4);
+        }
+        return Buffer.concat([header, length, buf]);
+      } else if (firstType === 'float64' && arr.length > 10) {
+        // Write all as 8-byte big-endian floats
+        const buf = Buffer.allocUnsafe(arr.length * 8);
+        for (let i = 0; i < arr.length; i++) {
+          buf.writeDoubleLE(arr[i], i * 8);
+        }
+        return Buffer.concat([header, length, buf]);
+      } else {
+        // Fallback: per-element encode
+        const values = arr.map(item => this._encodeValue(item, firstType));
+        return Buffer.concat([header, length, ...values]);
+      }
     } else {
       const header = Buffer.from([ARRAY_TYPE_CODES.mixed]);
       const length = Buffer.from(varint.encode(arr.length));
@@ -379,32 +397,37 @@ class SSCJ {
     if (arrayTypeCode >= ARRAY_TYPE_CODES.homogeneous && arrayTypeCode < ARRAY_TYPE_CODES.mixed) {
       const typeCode = arrayTypeCode - ARRAY_TYPE_CODES.homogeneous;
       const type = Object.keys(TYPE_CODES).find(key => TYPE_CODES[key] === typeCode);
-    
-      // Optimization 1: Pre-size arrays to avoid reallocations
-      // Optimization 3: Use typed arrays for numeric data
-      if (type === 'int32' && length > 10) {
-        // Use Int32Array for large integer arrays (common in ESQL)
-        arr = new Int32Array(length);
 
-        for (let i = 0; i < length; i++) {
-          const { value, bytesRead: itemBytesRead } = this._decodeValue(buffer, offset, type);
-          arr[i] = value;
-          offset += itemBytesRead;
-          bytesRead += itemBytesRead;
+      if (type === 'int32' && length > 10) {
+        // Bulk decode: read all as 4-byte big-endian ints
+        const byteLen = length * 4;
+        let int32Buf = buffer.subarray(offset, offset + byteLen);
+        // Ensure alignment for Int32Array view
+        if (int32Buf.byteOffset % 4 !== 0) {
+          // Copy to a new Buffer with 4-byte alignment
+          const tmp = Buffer.allocUnsafe(byteLen);
+          int32Buf.copy(tmp, 0, 0, byteLen);
+          int32Buf = tmp;
         }
-        // Convert back to regular array for compatibility
-        arr = Array.from(arr);
+        const int32Arr = new Int32Array(int32Buf.buffer, int32Buf.byteOffset, length);
+        arr = Array.from(int32Arr);
+        offset += byteLen;
+        bytesRead += byteLen;
       } else if (type === 'float64' && length > 10) {
-        // Use Float64Array for large float arrays (common in ESQL metrics)
-        arr = new Float64Array(length);
-        for (let i = 0; i < length; i++) {
-          const { value, bytesRead: itemBytesRead } = this._decodeValue(buffer, offset, type);
-          arr[i] = value;
-          offset += itemBytesRead;
-          bytesRead += itemBytesRead;
+        // Bulk decode: read all as 8-byte big-endian floats
+        const byteLen = length * 8;
+        let floatBuf = buffer.subarray(offset, offset + byteLen);
+        // Ensure alignment for Float64Array view
+        if (floatBuf.byteOffset % 8 !== 0) {
+          // Copy to a new Buffer with 8-byte alignment
+          const tmp = Buffer.allocUnsafe(byteLen);
+          floatBuf.copy(tmp, 0, 0, byteLen);
+          floatBuf = tmp;
         }
-        // Convert back to regular array for compatibility
-        arr = Array.from(arr);
+        const floatArr = new Float64Array(floatBuf.buffer, floatBuf.byteOffset, length);
+        arr = Array.from(floatArr);
+        offset += byteLen;
+        bytesRead += byteLen;
       } else {
         // Per-element decode
         arr = new Array(length);

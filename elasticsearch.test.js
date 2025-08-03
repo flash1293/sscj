@@ -264,6 +264,84 @@ describe('Elasticsearch Data Shape Tests', () => {
       expect(decoded.values[5][3]).toBe(1.23456789);
     });
   });
+  
+  describe('ESQL Columnar scenario (3000 rows)', () => {
+    test('should encode and decode ESQL columnar response correctly', () => {
+      const esqlColData = esData.esql_columnar;
+      // Verify the structure before encoding
+      expect(esqlColData).toHaveProperty('columns');
+      expect(esqlColData).toHaveProperty('values');
+      expect(Array.isArray(esqlColData.columns)).toBe(true);
+      expect(Array.isArray(esqlColData.values)).toBe(true);
+      expect(esqlColData.columns).toHaveLength(7);
+      expect(esqlColData.values).toHaveLength(7); // 7 columns
+      expect(esqlColData.values[0]).toHaveLength(3000); // Each column has 3000 values
+
+      // Test column structure
+      const sampleColumn = esqlColData.columns[0];
+      expect(sampleColumn).toHaveProperty('name');
+      expect(sampleColumn).toHaveProperty('type');
+
+      // Test columnar structure
+      for (let i = 0; i < esqlColData.values.length; i++) {
+        expect(Array.isArray(esqlColData.values[i])).toBe(true);
+        expect(esqlColData.values[i]).toHaveLength(3000);
+      }
+
+      // Encode and decode
+      const encoded = sscj.encode(esqlColData);
+      const decoded = sscj.decode(encoded);
+
+      // Verify the decoded structure
+      expect(decoded).toEqual(esqlColData);
+      expect(decoded.columns).toHaveLength(7);
+      expect(decoded.values).toHaveLength(7);
+      expect(decoded.values[0]).toHaveLength(3000);
+    });
+
+    test('should handle mixed data types in ESQL columnar columns correctly', () => {
+      const testData = { ...esData.esql_columnar };
+      // Replace with a small, known columnar set for test
+      testData.values = [
+        ["2023-12-01T10:00:00.000Z", "2023-12-01T10:01:00.000Z", "2023-12-01T10:02:00.000Z", null],
+        ["user_1", "user_2", "user_3", "user_4"],
+        ["login", "view", null, "logout"],
+        [150, 75, 0, -1],
+        [true, false, null, true],
+        [123.45, 67.89, null, 0.0],
+        [99.9, 88.8, 77.7, null]
+      ];
+      // Encode and decode
+      const encoded = sscj.encode(testData);
+      const decoded = sscj.decode(encoded);
+      expect(decoded.values).toEqual(testData.values);
+      expect(decoded.values[0][0]).toBe("2023-12-01T10:00:00.000Z");
+      expect(decoded.values[3][1]).toBe(75);
+      expect(decoded.values[4][2]).toBe(null);
+      expect(decoded.values[6][3]).toBe(null);
+    });
+
+    test('should handle large numeric values in ESQL columnar correctly', () => {
+      const testData = { ...esData.esql_columnar };
+      testData.values = [
+        ["2023-12-01T10:00:00.000Z", "2023-12-01T10:00:00.000Z", "2023-12-01T10:00:00.000Z", "2023-12-01T10:00:00.000Z", "2023-12-01T10:00:00.000Z", "2023-12-01T10:00:00.000Z"],
+        ["user_1", "user_2", "user_3", "user_4", "user_5", "user_6"],
+        ["action", "action", "action", "action", "action", "action"],
+        [0, -1, 2147483647, 2147483648, 9007199254740991, 1.23456789],
+        [true, true, true, true, true, true],
+        [0.0, -1.1, 2147483647.5, 2147483648.5, 9007199254740991.0, 1.23456789],
+        [0.0, -1.1, 2147483647.5, 2147483648.5, 9007199254740991.0, 1.23456789]
+      ];
+      const encoded = sscj.encode(testData);
+      const decoded = sscj.decode(encoded);
+      expect(decoded.values[3][0]).toBe(0);
+      expect(decoded.values[3][1]).toBe(-1);
+      expect(decoded.values[3][2]).toBe(2147483647);
+      expect(decoded.values[3][3]).toBe(2147483648);
+      expect(decoded.values[3][4]).toBe(9007199254740991);
+      expect(decoded.values[3][5]).toBe(1.23456789);
+    });
+  });
 
   describe('Cross-scenario compatibility', () => {
     test('should handle multiple schemas in sequence', () => {
