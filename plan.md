@@ -445,3 +445,10 @@ Compute the total byte span for all strings.
 Call buffer.toString('utf-8', start, end) once to decode the entire block.
 Slice the resulting JS string into substrings for each array element using the precomputed offsets.
 This avoids repeated calls to buffer.toString for each string, reducing overhead and improving performance for large arrays of strings.
+5. Known tuples
+
+If a short array with similar values at similar indices is used (e.g. [number, number, bool, string]), then there should be a schema for the sub array to speed up encoding/decoding.
+
+Make this a special case "known array" or so which are very similar to objects. Only create "known array" schemas for up to 10 items or so
+
+These optimizations should be added to the JS and the golang implementation (with validation of course!), then the benchmarks should be rerun and the results summarized. How much speedup can we get out of this? Are we beating cbor? Also, please add cbor to the golang benchmark as another competitor.
