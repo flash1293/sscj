@@ -24,8 +24,8 @@ const (
 // Array type codes
 const (
 	ArrayHomogeneous = 0xA0
+	ArrayKnownTuple  = 0xB0
 	ArrayObject      = 0xA7
-	ArrayKnownTuple  = 0xAA
 	ArrayMixed       = 0xAF
 )
 
@@ -472,10 +472,10 @@ func (s *SSCJ) encodeArray(arr []interface{}) []byte {
 		return buf.Bytes()
 	}
 	
-	// Known tuple optimization for short arrays (disabled due to decoding issues)
-	// if len(arr) < 10 {
-	//     return s.encodeKnownTuple(arr)
-	// }
+	// Known tuple optimization for short arrays
+	if len(arr) < 10 {
+		return s.encodeKnownTuple(arr)
+	}
 	
 	// Check if homogeneous
 	firstType := s.inferType(arr[0])
@@ -693,7 +693,7 @@ func (s *SSCJ) decodeArray(data []byte) ([]interface{}, int) {
 	offset++
 	
 	// Handle known tuple
-	if (arrayTypeCode & 0xF7) == ArrayKnownTuple {
+	if arrayTypeCode == ArrayKnownTuple || arrayTypeCode == (ArrayKnownTuple|0x08) {
 		hasSchema := (arrayTypeCode & 0x08) != 0
 		return s.decodeKnownTuple(data, offset-1, hasSchema)
 	}

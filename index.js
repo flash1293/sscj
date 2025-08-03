@@ -15,8 +15,8 @@ const TYPE_CODES = {
 
 const ARRAY_TYPE_CODES = {
   homogeneous: 0xA0,
+  known_tuple: 0xB0,  // Avoids conflict with homogeneous arrays (0xA0-0xA8) and schema flag (0xB0 & 0x08 = 0)
   object: 0xA7,
-  known_tuple: 0xAA,
   mixed: 0xAF,
 };
 
@@ -167,10 +167,10 @@ class SSCJ {
       return Buffer.from([ARRAY_TYPE_CODES.mixed, 0]);
     }
 
-    // Known tuple optimization for short arrays (disabled due to decoding issues)
-    // if (arr.length < 10) {
-    //   return this._encodeKnownTuple(arr);
-    // }
+    // Known tuple optimization for short arrays
+    if (arr.length < 10) {
+      return this._encodeKnownTuple(arr);
+    }
 
     const firstType = this._inferType(arr[0]);
     let isHomogeneous = true;
