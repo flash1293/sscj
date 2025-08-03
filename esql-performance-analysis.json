@@ -1,0 +1,77 @@
+{
+  "jsonStats": {
+    "avgTime": 0.5279896149999999,
+    "minTime": 0.49325,
+    "maxTime": 1.383083,
+    "p95Time": 0.607792,
+    "avgMemory": 10380.712,
+    "opsPerSec": 1893.9766457338364
+  },
+  "sscjStats": {
+    "avgTime": 7.322895688999997,
+    "opsPerSec": 136.5580014340691,
+    "compressionRatio": 0.8617131182745772,
+    "detailed": {
+      "totalDecodeTime": 766.1931280000001,
+      "headerParseTime": 766.1231680000001,
+      "schemaOperations": 0.8191669999999998,
+      "valueDecoding": {
+        "totalTime": 765.075714,
+        "stringTime": 88.02492699970792,
+        "intTime": 9.854354000003779,
+        "boolTime": 9.329443000001703,
+        "arrayTime": 1437.0623499982762,
+        "calls": {
+          "string": 901000,
+          "int": 300200,
+          "bool": 300000,
+          "array": 300200
+        }
+      },
+      "arrayOperations": {
+        "totalTime": 1400.4731210013504,
+        "typeDetectionTime": 0,
+        "allocationTime": 0,
+        "populationTime": 0,
+        "calls": 300200,
+        "elementsProcessed": 1800500
+      },
+      "varintOperations": {
+        "totalTime": 0,
+        "calls": 0
+      },
+      "bufferOperations": {
+        "totalTime": 0,
+        "calls": 0
+      }
+    }
+  },
+  "optimizationPotential": {
+    "currentOpsPerSec": 136.5580014340691,
+    "optimizedOpsPerSec": -315.66575234635036,
+    "improvementPercent": -331.158737702203,
+    "vsJsonPercent": -16.66682390500349
+  },
+  "bottlenecks": [
+    {
+      "name": "Array Processing",
+      "time": 1400.4731210013504,
+      "percent": 182.7833048642731
+    },
+    {
+      "name": "Header Parsing",
+      "time": 766.1231680000001,
+      "percent": 99.99086914285141
+    },
+    {
+      "name": "Value Decoding",
+      "time": 765.075714,
+      "percent": 99.85416026858438
+    },
+    {
+      "name": "Varint Operations",
+      "time": 0,
+      "percent": 0
+    }
+  ]
+}

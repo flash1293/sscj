@@ -85,4 +85,42 @@ describe('SSCJ Comprehensive Test Suite', () => {
     // Verify that only one schema was created
     expect(sscj.schemas.size).toBe(1);
   });
+
+  // Floating Point Array Handling (ESQL scenario)
+  test('should handle floating point arrays correctly', () => {
+    const testData = {
+      mixed_array_with_floats: [
+        "timestamp_1",
+        "user_1", 
+        "login",
+        1234,
+        true,
+        123.456,  // response_time float
+        78.9,     // cpu_usage float
+      ],
+      homogeneous_float_array: [
+        123.456, 789.012, 345.678, 901.234
+      ],
+      esql_like_data: {
+        columns: [
+          { name: "timestamp", type: "datetime" },
+          { name: "user_id", type: "keyword" },
+          { name: "action", type: "keyword" },
+          { name: "duration_ms", type: "long" },
+          { name: "success", type: "boolean" },
+          { name: "response_time", type: "double" },
+          { name: "cpu_usage", type: "double" },
+        ],
+        values: [
+          ["2023-01-01T00:00:00Z", "user_1", "login", 1234, true, 123.456, 78.9],
+          ["2023-01-01T00:01:00Z", "user_2", "logout", 567, false, 456.789, 23.4],
+          ["2023-01-01T00:02:00Z", "user_3", "view", 890, true, 789.012, 56.7],
+        ],
+      },
+    };
+
+    const encoded = sscj.encode(testData);
+    const decoded = sscj.decode(encoded);
+    expect(decoded).toEqual(testData);
+  });
 });

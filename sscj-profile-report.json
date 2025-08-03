@@ -1,0 +1,287 @@
+{
+  "profileResults": {
+    "Discover": {
+      "payloadSize": 192250,
+      "fresh": {
+        "avgTime": 3.1482320799999997,
+        "minTime": 2.760542,
+        "maxTime": 6.0795
+      },
+      "reuse": {
+        "avgTime": 2.9680000599999983,
+        "minTime": 2.76475,
+        "maxTime": 3.757291,
+        "stats": {
+          "headerParseTime": 1483.6443510000001,
+          "schemaParseTime": 0.7820049999999976,
+          "valueParseTime": 1482.5397060000007,
+          "arrayParseTime": 1807.6605250160155,
+          "objectParseTime": 4930.231426003328,
+          "stringParseTime": 592.5733500570674,
+          "varintParseTime": 0,
+          "schemaLookupTime": 0,
+          "calls": {
+            "decode": 500,
+            "_parseHeader": 1752000,
+            "_parseSchemaDef": 6000,
+            "_parseValuePayload": 500,
+            "_decodeValue": 10006500,
+            "_decodeArray": 1250500
+          }
+        }
+      },
+      "memory": [
+        {
+          "phase": "baseline",
+          "rss": 106.234375,
+          "heapTotal": 41.046875,
+          "heapUsed": 6.509002685546875,
+          "external": 5.459300994873047
+        },
+        {
+          "phase": "after_warmup",
+          "rss": 112.78125,
+          "heapTotal": 40.046875,
+          "heapUsed": 6.521858215332031,
+          "external": 7.875718116760254
+        },
+        {
+          "phase": "iteration_0",
+          "rss": 112.78125,
+          "heapTotal": 40.046875,
+          "heapUsed": 12.013725280761719,
+          "external": 4.174002647399902
+        },
+        {
+          "phase": "iteration_20",
+          "rss": 113.390625,
+          "heapTotal": 40.046875,
+          "heapUsed": 11.13140869140625,
+          "external": 9.73438835144043
+        },
+        {
+          "phase": "iteration_40",
+          "rss": 120.390625,
+          "heapTotal": 40.296875,
+          "heapUsed": 10.626274108886719,
+          "external": 17.130006790161133
+        },
+        {
+          "phase": "final",
+          "rss": 123.625,
+          "heapTotal": 40.546875,
+          "heapUsed": 6.535331726074219,
+          "external": 22.65914249420166
+        }
+      ]
+    },
+    "Agg Visualization": {
+      "payloadSize": 142500,
+      "fresh": {
+        "avgTime": 2.233714620000001,
+        "minTime": 2.057208,
+        "maxTime": 2.599291
+      },
+      "reuse": {
+        "avgTime": 2.2096864749999985,
+        "minTime": 2.049875,
+        "maxTime": 2.726459,
+        "stats": {
+          "headerParseTime": 2209.0889769999962,
+          "schemaParseTime": 1.14544599999999,
+          "valueParseTime": 2207.3909220000005,
+          "arrayParseTime": 4331.240594999764,
+          "objectParseTime": 12172.548576586692,
+          "stringParseTime": 219.16612299282016,
+          "varintParseTime": 0,
+          "schemaLookupTime": 0,
+          "calls": {
+            "decode": 1000,
+            "_parseHeader": 10206000,
+            "_parseSchemaDef": 12000,
+            "_parseValuePayload": 1000,
+            "_decodeValue": 24816000,
+            "_decodeArray": 102000
+          }
+        }
+      },
+      "memory": [
+        {
+          "phase": "baseline",
+          "rss": 123.625,
+          "heapTotal": 40.546875,
+          "heapUsed": 6.506103515625,
+          "external": 3.264768600463867
+        },
+        {
+          "phase": "after_warmup",
+          "rss": 124.21875,
+          "heapTotal": 40.046875,
+          "heapUsed": 6.506462097167969,
+          "external": 9.797724723815918
+        },
+        {
+          "phase": "iteration_0",
+          "rss": 124.21875,
+          "heapTotal": 40.046875,
+          "heapUsed": 19.266891479492188,
+          "external": 3.722548484802246
+        },
+        {
+          "phase": "iteration_20",
+          "rss": 127.625,
+          "heapTotal": 40.046875,
+          "heapUsed": 19.22254180908203,
+          "external": 16.873873710632324
+        },
+        {
+          "phase": "iteration_40",
+          "rss": 132.453125,
+          "heapTotal": 40.546875,
+          "heapUsed": 19.603500366210938,
+          "external": 31.221484184265137
+        },
+        {
+          "phase": "final",
+          "rss": 139.578125,
+          "heapTotal": 40.546875,
+          "heapUsed": 6.508918762207031,
+          "external": 38.50075817108154
+        }
+      ]
+    },
+    "ESQL": {
+      "payloadSize": 148461,
+      "fresh": {
+        "avgTime": 2.5863566499999995,
+        "minTime": 2.348959,
+        "maxTime": 3.992458
+      },
+      "reuse": {
+        "avgTime": 2.5476374400000004,
+        "minTime": 2.334042,
+        "maxTime": 2.843042,
+        "stats": {
+          "headerParseTime": 509.38112699999994,
+          "schemaParseTime": 0.39991699999999947,
+          "valueParseTime": 508.8482840000001,
+          "arrayParseTime": 984.7748440067704,
+          "objectParseTime": 0.587637000000002,
+          "stringParseTime": 189.7541729950238,
+          "varintParseTime": 0,
+          "schemaLookupTime": 0,
+          "calls": {
+            "decode": 200,
+            "_parseHeader": 1200,
+            "_parseSchemaDef": 400,
+            "_parseValuePayload": 200,
+            "_decodeValue": 3603800,
+            "_decodeArray": 600400
+          }
+        }
+      },
+      "memory": [
+        {
+          "phase": "baseline",
+          "rss": 139.65625,
+          "heapTotal": 40.046875,
+          "heapUsed": 6.494407653808594,
+          "external": 1.9849624633789062
+        },
+        {
+          "phase": "after_warmup",
+          "rss": 139.765625,
+          "heapTotal": 40.046875,
+          "heapUsed": 6.49481201171875,
+          "external": 3.0439748764038086
+        },
+        {
+          "phase": "iteration_0",
+          "rss": 139.765625,
+          "heapTotal": 40.046875,
+          "heapUsed": 10.619834899902344,
+          "external": 3.0049123764038086
+        },
+        {
+          "phase": "iteration_20",
+          "rss": 139.84375,
+          "heapTotal": 40.046875,
+          "heapUsed": 16.157447814941406,
+          "external": 3.0595998764038086
+        },
+        {
+          "phase": "iteration_40",
+          "rss": 139.84375,
+          "heapTotal": 40.046875,
+          "heapUsed": 21.325469970703125,
+          "external": 3.1220998764038086
+        },
+        {
+          "phase": "final",
+          "rss": 139.84375,
+          "heapTotal": 40.046875,
+          "heapUsed": 6.495452880859375,
+          "external": 3.1377248764038086
+        }
+      ]
+    }
+  },
+  "recommendations": [
+    {
+      "title": "Optimize Value Parsing",
+      "priority": "HIGH",
+      "description": "Value parsing takes the largest portion of decode time",
+      "suggestions": [
+        "Pre-allocate buffers for common value types",
+        "Use faster number parsing for int32/float64",
+        "Implement specialized string decoding for UTF-8",
+        "Cache decoded string values in a small LRU cache"
+      ]
+    },
+    {
+      "title": "Reduce Array Processing Overhead",
+      "priority": "HIGH",
+      "description": "Array parsing shows significant overhead in Elasticsearch responses",
+      "suggestions": [
+        "Optimize homogeneous array detection",
+        "Use typed arrays for numeric data where possible",
+        "Implement bulk array value processing",
+        "Pre-size arrays based on length varint"
+      ]
+    },
+    {
+      "title": "Schema Management Optimization",
+      "priority": "MEDIUM",
+      "description": "Schema lookup and parsing can be optimized",
+      "suggestions": [
+        "Use Map with integer keys for faster schema lookup",
+        "Cache schema field access patterns",
+        "Implement schema versioning for faster updates",
+        "Lazy-load schema field definitions"
+      ]
+    },
+    {
+      "title": "Memory Efficiency",
+      "priority": "MEDIUM",
+      "description": "Reduce memory allocations during decoding",
+      "suggestions": [
+        "Reuse Buffer objects for varint decoding",
+        "Implement object pooling for temporary decode objects",
+        "Use streaming decode for large arrays",
+        "Reduce intermediate object creation"
+      ]
+    },
+    {
+      "title": "Elasticsearch-Specific Optimizations",
+      "priority": "HIGH",
+      "description": "Optimize for common Elasticsearch response patterns",
+      "suggestions": [
+        "Create specialized decoders for ES hit objects",
+        "Optimize aggregation bucket processing",
+        "Implement field-specific value caches",
+        "Pre-compile common ES schema patterns"
+      ]
+    }
+  ],
+  "timestamp": "2025-08-03T08:38:51.732Z"
+}

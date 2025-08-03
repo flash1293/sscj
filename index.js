@@ -164,22 +164,62 @@ class SSCJ {
     }
 
     const firstType = this._inferType(arr[0]);
-    const isHomogeneous = arr.every(item => this._inferType(item) === firstType);
+    let isHomogeneous = true;
+    if (firstType === 'int32' || firstType === 'float64') {
+      if (firstType === 'int32') {
+        for (let i = 1; i < arr.length; i++) {
+          if (typeof arr[i] !== 'number' || !Number.isInteger(arr[i]) || arr[i] < -2147483648 || arr[i] > 2147483647) {
+            isHomogeneous = false;
+            break;
+          }
+        }
+      } else {
+        for (let i = 1; i < arr.length; i++) {
+          if (typeof arr[i] !== 'number') {
+            isHomogeneous = false;
+            break;
+          }
+        }
+      }
+    } else {
+      isHomogeneous = arr.every(item => this._inferType(item) === firstType);
+    }
 
-    if (isHomogeneous) {
+    // Bulk encoding for large homogeneous int32/float64 arrays
+    const BULK_THRESHOLD = 10;
+    if (isHomogeneous && (firstType === 'int32' || firstType === 'float64') && arr.length > BULK_THRESHOLD) {
       const typeCode = TYPE_CODES[firstType];
       const header = Buffer.from([ARRAY_TYPE_CODES.homogeneous + typeCode]);
       const length = Buffer.from(varint.encode(arr.length));
+      // Add a bulk flag byte: 1 = bulk, 0 = per-element
+      const bulkFlag = Buffer.from([1]);
+      let valuesBuf;
+      if (firstType === 'int32') {
+        valuesBuf = Buffer.allocUnsafe(arr.length * 4);
+        for (let i = 0; i < arr.length; i++) {
+          valuesBuf.writeInt32BE(arr[i], i * 4);
+        }
+      } else {
+        valuesBuf = Buffer.allocUnsafe(arr.length * 8);
+        for (let i = 0; i < arr.length; i++) {
+          valuesBuf.writeDoubleBE(arr[i], i * 8);
+        }
+      }
+      return Buffer.concat([header, length, bulkFlag, valuesBuf]);
+    } else if (isHomogeneous) {
+      const typeCode = TYPE_CODES[firstType];
+      const header = Buffer.from([ARRAY_TYPE_CODES.homogeneous + typeCode]);
+      const length = Buffer.from(varint.encode(arr.length));
+      // Add a bulk flag byte: 0 = per-element
+      const bulkFlag = Buffer.from([0]);
       const values = arr.map(item => this._encodeValue(item, firstType));
-      return Buffer.concat([header, length, ...values]);
+      return Buffer.concat([header, length, bulkFlag, ...values]);
     } else {
       const header = Buffer.from([ARRAY_TYPE_CODES.mixed]);
-      
       const length = Buffer.from(varint.encode(arr.length));
       const values = arr.map(item => {
         const type = this._inferType(item);
         const typeCode = Buffer.from([TYPE_CODES[type]]);
-        
         const value = this._encodeValue(item, type);
         return Buffer.concat([typeCode, value]);
       });
@@ -189,10 +229,12 @@ class SSCJ {
 
   _getSchemaId(obj) {
     const keys = Object.keys(obj).sort();
-    const currentFields = keys.map(key => ({
-      key,
-      type: this._inferType(obj[key]),
-    }));
+    const currentFields = keys
+      .filter(key => obj[key] !== undefined)  // Skip undefined values
+      .map(key => ({
+        key,
+        type: this._inferType(obj[key]),
+      }));
 
     for (const [id, schema] of this.schemas.entries()) {
       if (schema.fields.length === currentFields.length &&
@@ -211,7 +253,7 @@ class SSCJ {
   }
 
   _inferType(value) {
-    if (value === null) {
+    if (value === null || value === undefined) {
       return 'null';
     }
     if (typeof value === 'boolean') {
@@ -353,31 +395,53 @@ class SSCJ {
     const arrayTypeCode = buffer.readUInt8(offset++);
     const length = varint.decode(buffer, offset);
     offset += varint.decode.bytes;
-
-    const arr = [];
     let bytesRead = 1 + varint.decode.bytes;
-
+    let arr;
     if (arrayTypeCode >= ARRAY_TYPE_CODES.homogeneous && arrayTypeCode < ARRAY_TYPE_CODES.mixed) {
       const typeCode = arrayTypeCode - ARRAY_TYPE_CODES.homogeneous;
       const type = Object.keys(TYPE_CODES).find(key => TYPE_CODES[key] === typeCode);
-
-      for (let i = 0; i < length; i++) {
-        const { value, bytesRead: itemBytesRead } = this._decodeValue(buffer, offset, type);
-        arr.push(value);
-        offset += itemBytesRead;
-        bytesRead += itemBytesRead;
+      // Read bulk flag
+      const bulkFlag = buffer.readUInt8(offset++);
+      bytesRead += 1;
+      if ((type === 'int32' || type === 'float64') && bulkFlag === 1 && length > 0) {
+        if (type === 'int32') {
+          arr = new Array(length);
+          for (let i = 0; i < length; i++) {
+            arr[i] = buffer.readInt32BE(offset + i * 4);
+          }
+          offset += length * 4;
+          bytesRead += length * 4;
+        } else {
+          // float64
+          // Use Buffer.subarray and Float64Array for fast conversion
+          const floatBuf = buffer.subarray(offset, offset + length * 8);
+          arr = Array.from(new Float64Array(floatBuf.buffer, floatBuf.byteOffset, length));
+          offset += length * 8;
+          bytesRead += length * 8;
+        }
+      } else {
+        // Per-element decode
+        arr = new Array(length);
+        for (let i = 0; i < length; i++) {
+          const { value, bytesRead: itemBytesRead } = this._decodeValue(buffer, offset, type);
+          arr[i] = value;
+          offset += itemBytesRead;
+          bytesRead += itemBytesRead;
+        }
       }
     } else if (arrayTypeCode === ARRAY_TYPE_CODES.mixed) {
+      arr = new Array(length);
       for (let i = 0; i < length; i++) {
         const typeCode = buffer.readUInt8(offset++);
         const type = Object.keys(TYPE_CODES).find(key => TYPE_CODES[key] === typeCode);
         const { value, bytesRead: itemBytesRead } = this._decodeValue(buffer, offset, type);
-        arr.push(value);
+        arr[i] = value;
         offset += itemBytesRead;
         bytesRead += 1 + itemBytesRead;
       }
+    } else {
+      arr = [];
     }
-
     return { value: arr, bytesRead };
   }
 }

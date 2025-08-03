@@ -1,0 +1,563 @@
+{
+  "integers": {
+    "10000": {
+      "json": {
+        "formatName": "JSON",
+        "encodeTime": 0.264,
+        "encodedSize": 48954,
+        "avgDecodeTime": 0.10915020000000002,
+        "minDecodeTime": 0.095042,
+        "maxDecodeTime": 0.122917,
+        "avgMemory": 132665.6,
+        "opsPerSec": 9161.687289624755
+      },
+      "sscj": {
+        "formatName": "SSCJ",
+        "encodeTime": 4.735875,
+        "encodedSize": 21803,
+        "avgDecodeTime": 0.9644831999999999,
+        "minDecodeTime": 0.810833,
+        "maxDecodeTime": 1.315792,
+        "avgMemory": 1243912,
+        "opsPerSec": 1036.8246953394316
+      },
+      "sscjReuse": {
+        "formatName": "SSCJ-Reuse",
+        "encodeTime": 2.0345,
+        "encodedSize": 21803,
+        "avgDecodeTime": 0.5800916,
+        "minDecodeTime": 0.485042,
+        "maxDecodeTime": 0.880541,
+        "avgMemory": 1113699.2,
+        "opsPerSec": 1723.865679144466
+      },
+      "ratios": {
+        "sscjVsJson": 0.11316962286123804,
+        "sscjReuseVsJson": 0.1881602836517543,
+        "compressionRatio": 0.4453772929689096
+      }
+    },
+    "50000": {
+      "json": {
+        "formatName": "JSON",
+        "encodeTime": 0.997625,
+        "encodedSize": 244514,
+        "avgDecodeTime": 0.54695,
+        "minDecodeTime": 0.501959,
+        "maxDecodeTime": 0.592583,
+        "avgMemory": 645078.4,
+        "opsPerSec": 1828.3206874485784
+      },
+      "sscj": {
+        "formatName": "SSCJ",
+        "encodeTime": 10.703708,
+        "encodedSize": 108780,
+        "avgDecodeTime": 3.4871248,
+        "minDecodeTime": 3.15925,
+        "maxDecodeTime": 3.851875,
+        "avgMemory": 6142272,
+        "opsPerSec": 286.76920309820855
+      },
+      "sscjReuse": {
+        "formatName": "SSCJ-Reuse",
+        "encodeTime": 7.416166,
+        "encodedSize": 108780,
+        "avgDecodeTime": 1.8827998000000001,
+        "minDecodeTime": 1.521917,
+        "maxDecodeTime": 2.458833,
+        "avgMemory": 5428956.8,
+        "opsPerSec": 531.1239145022216
+      },
+      "ratios": {
+        "sscjVsJson": 0.15684841563456517,
+        "sscjReuseVsJson": 0.29049822503699013,
+        "compressionRatio": 0.4448825016154494
+      }
+    },
+    "100000": {
+      "json": {
+        "formatName": "JSON",
+        "encodeTime": 1.988167,
+        "encodedSize": 488965,
+        "avgDecodeTime": 1.2342252,
+        "minDecodeTime": 1.140542,
+        "maxDecodeTime": 1.350292,
+        "avgMemory": 1289480,
+        "opsPerSec": 810.2249087119595
+      },
+      "sscj": {
+        "formatName": "SSCJ",
+        "encodeTime": 21.057458,
+        "encodedSize": 217500,
+        "avgDecodeTime": 4.6988084,
+        "minDecodeTime": 4.017292,
+        "maxDecodeTime": 4.991,
+        "avgMemory": 11396939.2,
+        "opsPerSec": 212.81991408715453
+      },
+      "sscjReuse": {
+        "formatName": "SSCJ-Reuse",
+        "encodeTime": 17.003916,
+        "encodedSize": 217500,
+        "avgDecodeTime": 3.5983081999999995,
+        "minDecodeTime": 3.361708,
+        "maxDecodeTime": 4.289083,
+        "avgMemory": 11103380.8,
+        "opsPerSec": 277.90837927668343
+      },
+      "ratios": {
+        "sscjVsJson": 0.26266770102820114,
+        "sscjReuseVsJson": 0.3430015249944405,
+        "compressionRatio": 0.4448171136993445
+      }
+    },
+    "500000": {
+      "json": {
+        "formatName": "JSON",
+        "encodeTime": 10.714875,
+        "encodedSize": 2444565,
+        "avgDecodeTime": 5.7049,
+        "minDecodeTime": 5.468792,
+        "maxDecodeTime": 5.849666,
+        "avgMemory": 6445080,
+        "opsPerSec": 175.2879103928202
+      },
+      "sscj": {
+        "formatName": "SSCJ",
+        "encodeTime": 90.160167,
+        "encodedSize": 1087260,
+        "avgDecodeTime": 17.7005834,
+        "minDecodeTime": 17.028208,
+        "maxDecodeTime": 18.475542,
+        "avgMemory": 15580344,
+        "opsPerSec": 56.49531303019086
+      },
+      "sscjReuse": {
+        "formatName": "SSCJ-Reuse",
+        "encodeTime": 95.753542,
+        "encodedSize": 1087260,
+        "avgDecodeTime": 16.1516,
+        "minDecodeTime": 15.674583,
+        "maxDecodeTime": 16.945042,
+        "avgMemory": 15374561.6,
+        "opsPerSec": 61.91337081156047
+      },
+      "ratios": {
+        "sscjVsJson": 0.32230011130593583,
+        "sscjReuseVsJson": 0.3532095891428713,
+        "compressionRatio": 0.44476624675555776
+      }
+    },
+    "1000000": {
+      "json": {
+        "formatName": "JSON",
+        "encodeTime": 20.956209,
+        "encodedSize": 4889066,
+        "avgDecodeTime": 12.4092252,
+        "minDecodeTime": 11.667042,
+        "maxDecodeTime": 13.712,
+        "avgMemory": 12889873.6,
+        "opsPerSec": 80.58520849472536
+      },
+      "sscj": {
+        "formatName": "SSCJ",
+        "encodeTime": 167.135083,
+        "encodedSize": 2174460,
+        "avgDecodeTime": 32.8638252,
+        "minDecodeTime": 32.335833,
+        "maxDecodeTime": 33.18,
+        "avgMemory": 35105923.2,
+        "opsPerSec": 30.428594173510877
+      },
+      "sscjReuse": {
+        "formatName": "SSCJ-Reuse",
+        "encodeTime": 216.262,
+        "encodedSize": 2174460,
+        "avgDecodeTime": 32.5306416,
+        "minDecodeTime": 31.490416,
+        "maxDecodeTime": 33.141542,
+        "avgMemory": 34897136,
+        "opsPerSec": 30.740248295625374
+      },
+      "ratios": {
+        "sscjVsJson": 0.3775952776185043,
+        "sscjReuseVsJson": 0.3814626638043314,
+        "compressionRatio": 0.4447597966564575
+      }
+    }
+  },
+  "strings": {
+    "10000": {
+      "json": {
+        "formatName": "JSON",
+        "encodeTime": 0.609083,
+        "encodedSize": 108964,
+        "avgDecodeTime": 0.6764747999999999,
+        "minDecodeTime": 0.572542,
+        "maxDecodeTime": 0.755875,
+        "avgMemory": 194280,
+        "opsPerSec": 1478.2516658418024
+      },
+      "sscj": {
+        "formatName": "SSCJ",
+        "encodeTime": 3.908125,
+        "encodedSize": 88959,
+        "avgDecodeTime": 1.0886004,
+        "minDecodeTime": 0.833459,
+        "maxDecodeTime": 1.777167,
+        "avgMemory": 915812.8,
+        "opsPerSec": 918.6107225387755
+      },
+      "sscjReuse": {
+        "formatName": "SSCJ-Reuse",
+        "encodeTime": 2.207,
+        "encodedSize": 88959,
+        "avgDecodeTime": 1.0724086,
+        "minDecodeTime": 0.995917,
+        "maxDecodeTime": 1.153459,
+        "avgMemory": 742361.6,
+        "opsPerSec": 932.480399728238
+      },
+      "ratios": {
+        "sscjVsJson": 0.6214170048072736,
+        "sscjReuseVsJson": 0.6307994919100798,
+        "compressionRatio": 0.8164072537718879
+      }
+    },
+    "50000": {
+      "json": {
+        "formatName": "JSON",
+        "encodeTime": 1.452375,
+        "encodedSize": 544564,
+        "avgDecodeTime": 2.9595832,
+        "minDecodeTime": 2.840875,
+        "maxDecodeTime": 3.081625,
+        "avgMemory": 950033.6,
+        "opsPerSec": 337.88541575719177
+      },
+      "sscj": {
+        "formatName": "SSCJ",
+        "encodeTime": 16.760083,
+        "encodedSize": 444560,
+        "avgDecodeTime": 4.8833836,
+        "minDecodeTime": 4.644583,
+        "maxDecodeTime": 5.561834,
+        "avgMemory": 3730112,
+        "opsPerSec": 204.77604913118026
+      },
+      "sscjReuse": {
+        "formatName": "SSCJ-Reuse",
+        "encodeTime": 13.929542,
+        "encodedSize": 444560,
+        "avgDecodeTime": 4.430800199999999,
+        "minDecodeTime": 4.282209,
+        "maxDecodeTime": 4.757958,
+        "avgMemory": 3625412.8,
+        "opsPerSec": 225.69286694534324
+      },
+      "ratios": {
+        "sscjVsJson": 0.6060517547710157,
+        "sscjReuseVsJson": 0.6679568173712731,
+        "compressionRatio": 0.8163595096260494
+      }
+    },
+    "100000": {
+      "json": {
+        "formatName": "JSON",
+        "encodeTime": 3.007292,
+        "encodedSize": 1089065,
+        "avgDecodeTime": 6.069683600000001,
+        "minDecodeTime": 5.948875,
+        "maxDecodeTime": 6.195292,
+        "avgMemory": 1894352,
+        "opsPerSec": 164.75323359524043
+      },
+      "sscj": {
+        "formatName": "SSCJ",
+        "encodeTime": 31.10875,
+        "encodedSize": 889060,
+        "avgDecodeTime": 8.644575,
+        "minDecodeTime": 8.529125,
+        "maxDecodeTime": 8.771625,
+        "avgMemory": 7306084.8,
+        "opsPerSec": 115.67948684579636
+      },
+      "sscjReuse": {
+        "formatName": "SSCJ-Reuse",
+        "encodeTime": 28.613917,
+        "encodedSize": 889060,
+        "avgDecodeTime": 8.25815,
+        "minDecodeTime": 8.119792,
+        "maxDecodeTime": 8.557,
+        "avgMemory": 7228697.6,
+        "opsPerSec": 121.09249650345416
+      },
+      "ratios": {
+        "sscjVsJson": 0.702137884164346,
+        "sscjReuseVsJson": 0.7349931401100731,
+        "compressionRatio": 0.8163516410866202
+      }
+    },
+    "500000": {
+      "json": {
+        "formatName": "JSON",
+        "encodeTime": 18.459083,
+        "encodedSize": 5445065,
+        "avgDecodeTime": 35.143316799999994,
+        "minDecodeTime": 28.935333,
+        "maxDecodeTime": 57.665459,
+        "avgMemory": 9450352,
+        "opsPerSec": 28.45491237184534
+      },
+      "sscj": {
+        "formatName": "SSCJ",
+        "encodeTime": 149.72725,
+        "encodedSize": 4445060,
+        "avgDecodeTime": 49.11675820000001,
+        "minDecodeTime": 47.130875,
+        "maxDecodeTime": 52.057625,
+        "avgMemory": 19051132.8,
+        "opsPerSec": 20.35964987607834
+      },
+      "sscjReuse": {
+        "formatName": "SSCJ-Reuse",
+        "encodeTime": 156.560042,
+        "encodedSize": 4445060,
+        "avgDecodeTime": 46.7956832,
+        "minDecodeTime": 45.831084,
+        "maxDecodeTime": 47.635041,
+        "avgMemory": 18984494.4,
+        "opsPerSec": 21.369492474895633
+      },
+      "ratios": {
+        "sscjVsJson": 0.7155056255321017,
+        "sscjReuseVsJson": 0.7509948439004732,
+        "compressionRatio": 0.8163465449907393
+      }
+    },
+    "1000000": {
+      "json": {
+        "formatName": "JSON",
+        "encodeTime": 29.01925,
+        "encodedSize": 10890066,
+        "avgDecodeTime": 60.8817336,
+        "minDecodeTime": 60.173166,
+        "maxDecodeTime": 61.697084,
+        "avgMemory": 18895064,
+        "opsPerSec": 16.425287863353486
+      },
+      "sscj": {
+        "formatName": "SSCJ",
+        "encodeTime": 312.630958,
+        "encodedSize": 8890060,
+        "avgDecodeTime": 95.10775020000001,
+        "minDecodeTime": 94.531334,
+        "maxDecodeTime": 95.836792,
+        "avgMemory": 39607233.6,
+        "opsPerSec": 10.514390235255506
+      },
+      "sscjReuse": {
+        "formatName": "SSCJ-Reuse",
+        "encodeTime": 347.143333,
+        "encodedSize": 8890060,
+        "avgDecodeTime": 94.187125,
+        "minDecodeTime": 93.649292,
+        "maxDecodeTime": 94.7405,
+        "avgMemory": 39492064,
+        "opsPerSec": 10.617162377554257
+      },
+      "ratios": {
+        "sscjVsJson": 0.640134305269267,
+        "sscjReuseVsJson": 0.6463912514582008,
+        "compressionRatio": 0.8163458329820958
+      }
+    }
+  },
+  "mixed": {
+    "10000": {
+      "json": {
+        "formatName": "JSON",
+        "encodeTime": 0.6045,
+        "encodedSize": 83608,
+        "avgDecodeTime": 0.44951660000000004,
+        "minDecodeTime": 0.298417,
+        "maxDecodeTime": 0.67525,
+        "avgMemory": 196212.8,
+        "opsPerSec": 2224.611949814534
+      },
+      "sscj": {
+        "formatName": "SSCJ",
+        "encodeTime": 5.173,
+        "encodedSize": 52207,
+        "avgDecodeTime": 1.6323336000000002,
+        "minDecodeTime": 0.816,
+        "maxDecodeTime": 2.049417,
+        "avgMemory": 3110915.2,
+        "opsPerSec": 612.6198713302231
+      },
+      "sscjReuse": {
+        "formatName": "SSCJ-Reuse",
+        "encodeTime": 2.767708,
+        "encodedSize": 52207,
+        "avgDecodeTime": 1.2986416,
+        "minDecodeTime": 1.193333,
+        "maxDecodeTime": 1.455583,
+        "avgMemory": 3314876.8,
+        "opsPerSec": 770.0353969871287
+      },
+      "ratios": {
+        "sscjVsJson": 0.2753828016527994,
+        "sscjReuseVsJson": 0.3461436935333044,
+        "compressionRatio": 0.6244258922591139
+      }
+    },
+    "50000": {
+      "json": {
+        "formatName": "JSON",
+        "encodeTime": 2.48025,
+        "encodedSize": 387272,
+        "avgDecodeTime": 1.6515998,
+        "minDecodeTime": 1.561125,
+        "maxDecodeTime": 1.707625,
+        "avgMemory": 947876.8,
+        "opsPerSec": 605.4735535812005
+      },
+      "sscj": {
+        "formatName": "SSCJ",
+        "encodeTime": 14.919792,
+        "encodedSize": 267408,
+        "avgDecodeTime": 4.8943334,
+        "minDecodeTime": 4.624917,
+        "maxDecodeTime": 5.47225,
+        "avgMemory": 14280836.8,
+        "opsPerSec": 204.31791589841427
+      },
+      "sscjReuse": {
+        "formatName": "SSCJ-Reuse",
+        "encodeTime": 13.201875,
+        "encodedSize": 267408,
+        "avgDecodeTime": 4.5880252,
+        "minDecodeTime": 4.372875,
+        "maxDecodeTime": 5.014834,
+        "avgMemory": 14267923.2,
+        "opsPerSec": 217.95869822162268
+      },
+      "ratios": {
+        "sscjVsJson": 0.33745142903423786,
+        "sscjReuseVsJson": 0.3599805423910924,
+        "compressionRatio": 0.6904914375426057
+      }
+    },
+    "100000": {
+      "json": {
+        "formatName": "JSON",
+        "encodeTime": 7.329583,
+        "encodedSize": 815237,
+        "avgDecodeTime": 4.4689414,
+        "minDecodeTime": 4.359541,
+        "maxDecodeTime": 4.556875,
+        "avgMemory": 1935844.8,
+        "opsPerSec": 223.76663967891812
+      },
+      "sscj": {
+        "formatName": "SSCJ",
+        "encodeTime": 30.700125,
+        "encodedSize": 536408,
+        "avgDecodeTime": 9.4023418,
+        "minDecodeTime": 9.039292,
+        "maxDecodeTime": 9.661208,
+        "avgMemory": 11495678.4,
+        "opsPerSec": 106.35648238186788
+      },
+      "sscjReuse": {
+        "formatName": "SSCJ-Reuse",
+        "encodeTime": 27.914917,
+        "encodedSize": 536408,
+        "avgDecodeTime": 8.8179836,
+        "minDecodeTime": 8.47275,
+        "maxDecodeTime": 9.114959,
+        "avgMemory": 11372462.4,
+        "opsPerSec": 113.40461100426633
+      },
+      "ratios": {
+        "sscjVsJson": 0.4753008872747,
+        "sscjReuseVsJson": 0.5067985610678614,
+        "compressionRatio": 0.6579779867694916
+      }
+    },
+    "500000": {
+      "json": {
+        "formatName": "JSON",
+        "encodeTime": 20.189542,
+        "encodedSize": 3947685,
+        "avgDecodeTime": 15.775516999999999,
+        "minDecodeTime": 15.282209,
+        "maxDecodeTime": 16.442042,
+        "avgMemory": 9548292.8,
+        "opsPerSec": 63.389364671851965
+      },
+      "sscj": {
+        "formatName": "SSCJ",
+        "encodeTime": 152.684625,
+        "encodedSize": 2688408,
+        "avgDecodeTime": 42.8304584,
+        "minDecodeTime": 41.046583,
+        "maxDecodeTime": 44.554292,
+        "avgMemory": 24105048,
+        "opsPerSec": 23.347870589216015
+      },
+      "sscjReuse": {
+        "formatName": "SSCJ-Reuse",
+        "encodeTime": 146.939458,
+        "encodedSize": 2688408,
+        "avgDecodeTime": 40.597133,
+        "minDecodeTime": 40.144833,
+        "maxDecodeTime": 41.067625,
+        "avgMemory": 24085974.4,
+        "opsPerSec": 24.632281299273032
+      },
+      "ratios": {
+        "sscjVsJson": 0.3683247293939772,
+        "sscjReuseVsJson": 0.38858697238546375,
+        "compressionRatio": 0.6810087430988034
+      }
+    },
+    "1000000": {
+      "json": {
+        "formatName": "JSON",
+        "encodeTime": 38.557292,
+        "encodedSize": 8376966,
+        "avgDecodeTime": 31.789925,
+        "minDecodeTime": 31.58075,
+        "maxDecodeTime": 32.064916,
+        "avgMemory": 19577808,
+        "opsPerSec": 31.4565070537285
+      },
+      "sscj": {
+        "formatName": "SSCJ",
+        "encodeTime": 296.778917,
+        "encodedSize": 5378408,
+        "avgDecodeTime": 80.8356918,
+        "minDecodeTime": 79.439542,
+        "maxDecodeTime": 82.087417,
+        "avgMemory": 32110404.8,
+        "opsPerSec": 12.370773079720212
+      },
+      "sscjReuse": {
+        "formatName": "SSCJ-Reuse",
+        "encodeTime": 293.4225,
+        "encodedSize": 5378408,
+        "avgDecodeTime": 90.7414752,
+        "minDecodeTime": 80.674709,
+        "maxDecodeTime": 112.307875,
+        "avgMemory": 32153220.8,
+        "opsPerSec": 11.0203189643538
+      },
+      "ratios": {
+        "sscjVsJson": 0.39326594839632456,
+        "sscjReuseVsJson": 0.350335113352885,
+        "compressionRatio": 0.6420472519525565
+      }
+    }
+  }
+}

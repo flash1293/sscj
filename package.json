@@ -12,6 +12,7 @@
   "description": "",
   "dependencies": {
     "cbor": "^10.0.9",
+    "cbor-x": "^1.6.0",
     "express": "^5.1.0",
     "jest": "^29.7.0",
     "smile-js": "^0.10.1",
