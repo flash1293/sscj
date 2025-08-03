@@ -16,6 +16,7 @@ const TYPE_CODES = {
 const ARRAY_TYPE_CODES = {
   homogeneous: 0xA0,
   object: 0xA7,
+  known_tuple: 0xAA,
   mixed: 0xAF,
 };
 
@@ -32,6 +33,9 @@ class SSCJ {
     this.schemas = new Map();
     this.nextSchemaId = 1;
     this.schemasSent = new Set();
+    this.knownTuples = new Map(); // For short array schemas
+    this.nextTupleId = 1;
+    this.tuplesSent = new Set();
   }
 
   encode(obj) {
@@ -163,6 +167,11 @@ class SSCJ {
       return Buffer.from([ARRAY_TYPE_CODES.mixed, 0]);
     }
 
+    // Known tuple optimization for short arrays (disabled due to decoding issues)
+    // if (arr.length < 10) {
+    //   return this._encodeKnownTuple(arr);
+    // }
+
     const firstType = this._inferType(arr[0]);
     let isHomogeneous = true;
     if (firstType === 'int32' || firstType === 'float64') {
@@ -247,6 +256,140 @@ class SSCJ {
     });
 
     return newSchemaId;
+  }
+
+  _getTupleSchemaId(arr) {
+    // Create type signature for the array
+    const typeSignature = arr.map(item => this._inferType(item));
+    const signatureKey = typeSignature.join(',');
+    
+    // Check if tuple schema already exists
+    for (const [id, tupleSchema] of this.knownTuples.entries()) {
+      if (tupleSchema.signature === signatureKey) {
+        return id;
+      }
+    }
+    
+    // Create new tuple schema
+    const tupleId = this.nextTupleId++;
+    this.knownTuples.set(tupleId, {
+      id: tupleId,
+      types: typeSignature,
+      signature: signatureKey,
+      length: arr.length
+    });
+    
+    return tupleId;
+  }
+
+  _encodeKnownTuple(arr) {
+    const tupleId = this._getTupleSchemaId(arr);
+    const tupleSchema = this.knownTuples.get(tupleId);
+    
+    let header;
+    let schemaDef;
+    
+    if (this.tuplesSent.has(tupleId)) {
+      // Tuple schema already sent, only send tuple ID
+      header = Buffer.from([ARRAY_TYPE_CODES.known_tuple]);
+      schemaDef = Buffer.from(varint.encode(tupleId));
+    } else {
+      // Send full tuple schema definition
+      header = Buffer.from([ARRAY_TYPE_CODES.known_tuple | 0x08]); // Schema flag
+      schemaDef = this._buildTupleSchemaDef(tupleSchema);
+      this.tuplesSent.add(tupleId);
+    }
+    
+    // Encode values according to tuple schema
+    const values = arr.map((item, index) => {
+      const expectedType = tupleSchema.types[index];
+      return this._encodeValue(item, expectedType);
+    });
+    
+    return Buffer.concat([header, schemaDef, ...values]);
+  }
+
+  _buildTupleSchemaDef(tupleSchema) {
+    const tupleId = Buffer.from(varint.encode(tupleSchema.id));
+    const length = Buffer.from(varint.encode(tupleSchema.length));
+    const typesCodes = tupleSchema.types.map(type => Buffer.from([TYPE_CODES[type]]));
+    
+    return Buffer.concat([tupleId, length, ...typesCodes]);
+  }
+
+  _decodeKnownTuple(buffer, offset, hasSchema) {
+    offset++; // Skip array type code
+    let bytesRead = 1;
+    let tupleSchema;
+    
+    if (hasSchema) {
+      // Parse tuple schema definition
+      const tupleInfo = this._parseTupleSchemaDef(buffer, offset);
+      tupleSchema = tupleInfo.schema;
+      bytesRead += tupleInfo.offset - offset;
+      offset = tupleInfo.offset;
+      this.knownTuples.set(tupleSchema.id, tupleSchema);
+    } else {
+      // Read tuple ID
+      const tupleId = varint.decode(buffer, offset);
+      offset += varint.decode.bytes;
+      bytesRead += varint.decode.bytes;
+      tupleSchema = this.knownTuples.get(tupleId);
+      
+      if (!tupleSchema) {
+        throw new Error(`Unknown tuple schema ID: ${tupleId}`);
+      }
+    }
+    
+    // Decode values according to tuple schema
+    const arr = new Array(tupleSchema.length);
+    for (let i = 0; i < tupleSchema.length; i++) {
+      const expectedType = tupleSchema.types[i];
+      if (!expectedType) {
+        throw new Error(`Missing type for tuple element ${i}, schema has ${tupleSchema.types.length} types: ${JSON.stringify(tupleSchema.types)}`);
+      }
+      const { value, bytesRead: itemBytesRead } = this._decodeValue(buffer, offset, expectedType);
+      arr[i] = value;
+      offset += itemBytesRead;
+      bytesRead += itemBytesRead;
+    }
+    
+    return { value: arr, bytesRead };
+  }
+
+  _parseTupleSchemaDef(buffer, offset) {
+    const startOffset = offset;
+    
+    // Read tuple ID
+    const id = varint.decode(buffer, offset);
+    offset += varint.decode.bytes;
+    
+    // Read length
+    const length = varint.decode(buffer, offset);
+    offset += varint.decode.bytes;
+    
+    // Read type codes
+    const types = [];
+    for (let i = 0; i < length; i++) {
+      const typeCode = buffer.readUInt8(offset++);
+      const type = Object.keys(TYPE_CODES).find(key => TYPE_CODES[key] === typeCode);
+      if (!type) {
+        throw new Error(`Unknown type code: ${typeCode}`);
+      }
+      types.push(type);
+    }
+    
+    const schema = {
+      id,
+      types,
+      length,
+      signature: types.join(',')
+    };
+    
+    return {
+      schema,
+      offset
+    };
   }
 
   _inferType(value) {
@@ -390,42 +533,67 @@ class SSCJ {
 
   _decodeArray(buffer, offset) {
     const arrayTypeCode = buffer.readUInt8(offset++);
+    let bytesRead = 1;
+    let arr;
+    
+    // Handle known tuple first - they don't have a length varint
+    if (arrayTypeCode === ARRAY_TYPE_CODES.known_tuple || arrayTypeCode === (ARRAY_TYPE_CODES.known_tuple | 0x08)) {
+      const hasSchema = (arrayTypeCode & 0x08) !== 0;
+      return this._decodeKnownTuple(buffer, offset - 1, hasSchema);
+    }
+    
     const length = varint.decode(buffer, offset);
     offset += varint.decode.bytes;
-    let bytesRead = 1 + varint.decode.bytes;
-    let arr;
+    bytesRead += varint.decode.bytes;
+    
     if (arrayTypeCode >= ARRAY_TYPE_CODES.homogeneous && arrayTypeCode < ARRAY_TYPE_CODES.mixed) {
       const typeCode = arrayTypeCode - ARRAY_TYPE_CODES.homogeneous;
       const type = Object.keys(TYPE_CODES).find(key => TYPE_CODES[key] === typeCode);
+      
+      if (!type) {
+        throw new Error(`Unknown array type code: ${typeCode} from arrayTypeCode: ${arrayTypeCode}`);
+      }
 
       if (type === 'int32' && length > 10) {
-        // Bulk decode: read all as 4-byte big-endian ints
+        // Bulk decode: read all as 4-byte little-endian ints
         const byteLen = length * 4;
         let int32Buf = buffer.subarray(offset, offset + byteLen);
-        // Ensure alignment for Int32Array view
+        
+        // Use typed array for faster processing
         if (int32Buf.byteOffset % 4 !== 0) {
-          // Copy to a new Buffer with 4-byte alignment
+          // Copy to aligned buffer for Int32Array view
           const tmp = Buffer.allocUnsafe(byteLen);
           int32Buf.copy(tmp, 0, 0, byteLen);
           int32Buf = tmp;
         }
-        const int32Arr = new Int32Array(int32Buf.buffer, int32Buf.byteOffset, length);
-        arr = Array.from(int32Arr);
+        
+        // Create Int32Array view and convert to regular array
+        const int32View = new Int32Array(int32Buf.buffer, int32Buf.byteOffset, length);
+        arr = new Array(length);
+        for (let i = 0; i < length; i++) {
+          arr[i] = int32View[i];
+        }
         offset += byteLen;
         bytesRead += byteLen;
       } else if (type === 'float64' && length > 10) {
-        // Bulk decode: read all as 8-byte big-endian floats
+        // Bulk decode: read all as 8-byte little-endian floats
         const byteLen = length * 8;
         let floatBuf = buffer.subarray(offset, offset + byteLen);
-        // Ensure alignment for Float64Array view
+        
+        // Use typed array for faster processing
         if (floatBuf.byteOffset % 8 !== 0) {
-          // Copy to a new Buffer with 8-byte alignment
+          // Copy to aligned buffer for Float64Array view
           const tmp = Buffer.allocUnsafe(byteLen);
           floatBuf.copy(tmp, 0, 0, byteLen);
           floatBuf = tmp;
         }
-        const floatArr = new Float64Array(floatBuf.buffer, floatBuf.byteOffset, length);
-        arr = Array.from(floatArr);
+        
+        // Create Float64Array view and convert to regular array
+        const float64View = new Float64Array(floatBuf.buffer, floatBuf.byteOffset, length);
+        arr = new Array(length);
+        for (let i = 0; i < length; i++) {
+          arr[i] = float64View[i];
+        }
         offset += byteLen;
         bytesRead += byteLen;
       } else {

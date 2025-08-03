@@ -25,14 +25,18 @@ const (
 const (
 	ArrayHomogeneous = 0xA0
 	ArrayObject      = 0xA7
+	ArrayKnownTuple  = 0xAA
 	ArrayMixed       = 0xAF
 )
 
 // SSCJ represents the main SSCJ encoder/decoder
 type SSCJ struct {
-	schemas     map[uint32]*Schema
+	schemas      map[uint32]*Schema
 	nextSchemaID uint32
-	schemasSent map[uint32]bool
+	schemasSent  map[uint32]bool
+	knownTuples  map[uint32]*TupleSchema
+	nextTupleID  uint32
+	tuplesSent   map[uint32]bool
 }
 
 // Schema represents a SSCJ schema definition
@@ -45,6 +49,13 @@ type Schema struct {
 type Field struct {
 	Key  string
 	Type uint8
+}
+
+// TupleSchema represents a known tuple schema
+type TupleSchema struct {
+	ID     uint32
+	Types  []uint8
+	Length int
 }
 
 // Header represents the SSCJ header
@@ -62,6 +73,9 @@ func NewSSCJ() *SSCJ {
 		schemas:      make(map[uint32]*Schema),
 		nextSchemaID: 1,
 		schemasSent:  make(map[uint32]bool),
+		knownTuples:  make(map[uint32]*TupleSchema),
+		nextTupleID:  1,
+		tuplesSent:   make(map[uint32]bool),
 	}
 }
 
@@ -226,6 +240,147 @@ func (s *SSCJ) getSchemaID(obj map[string]interface{}) uint32 {
 	return schemaID
 }
 
+// getTupleSchemaID gets or creates a tuple schema ID for a short array
+func (s *SSCJ) getTupleSchemaID(arr []interface{}) uint32 {
+	// Create type signature for the array
+	var types []uint8
+	for _, item := range arr {
+		types = append(types, s.inferType(item))
+	}
+	
+	// Check if tuple schema already exists
+	for id, tupleSchema := range s.knownTuples {
+		if len(tupleSchema.Types) == len(types) {
+			match := true
+			for i, t := range types {
+				if tupleSchema.Types[i] != t {
+					match = false
+					break
+				}
+			}
+			if match {
+				return id
+			}
+		}
+	}
+	
+	// Create new tuple schema
+	tupleID := s.nextTupleID
+	s.nextTupleID++
+	s.knownTuples[tupleID] = &TupleSchema{
+		ID:     tupleID,
+		Types:  types,
+		Length: len(arr),
+	}
+	
+	return tupleID
+}
+
+// encodeKnownTuple encodes a short array using tuple schema
+func (s *SSCJ) encodeKnownTuple(arr []interface{}) []byte {
+	var buf bytes.Buffer
+	
+	tupleID := s.getTupleSchemaID(arr)
+	tupleSchema := s.knownTuples[tupleID]
+	
+	if s.tuplesSent[tupleID] {
+		// Tuple schema already sent, only send tuple ID
+		buf.WriteByte(ArrayKnownTuple)
+		buf.Write(encodeVarint(tupleID))
+	} else {
+		// Send full tuple schema definition
+		buf.WriteByte(ArrayKnownTuple | 0x08) // Schema flag
+		buf.Write(s.buildTupleSchemaDef(tupleSchema))
+		s.tuplesSent[tupleID] = true
+	}
+	
+	// Encode values according to tuple schema
+	for i, item := range arr {
+		expectedType := tupleSchema.Types[i]
+		buf.Write(s.encodeValue(item, expectedType))
+	}
+	
+	return buf.Bytes()
+}
+
+// buildTupleSchemaDef creates the tuple schema definition bytes
+func (s *SSCJ) buildTupleSchemaDef(tupleSchema *TupleSchema) []byte {
+	var buf bytes.Buffer
+	
+	// Write tuple ID
+	buf.Write(encodeVarint(tupleSchema.ID))
+	
+	// Write length
+	buf.Write(encodeVarint(uint32(tupleSchema.Length)))
+	
+	// Write type codes
+	for _, typeCode := range tupleSchema.Types {
+		buf.WriteByte(typeCode)
+	}
+	
+	return buf.Bytes()
+}
+
+// decodeKnownTuple decodes a known tuple from bytes
+func (s *SSCJ) decodeKnownTuple(data []byte, offset int, hasSchema bool) ([]interface{}, int) {
+	startOffset := offset
+	offset++ // Skip array type code
+	
+	var tupleSchema *TupleSchema
+	
+	if hasSchema {
+		// Parse tuple schema definition
+		schema, consumed := s.parseTupleSchemaDef(data[offset:])
+		tupleSchema = schema
+		offset += consumed
+		s.knownTuples[tupleSchema.ID] = tupleSchema
+	} else {
+		// Read tuple ID
+		tupleID, consumed := decodeVarint(data[offset:])
+		offset += consumed
+		tupleSchema = s.knownTuples[tupleID]
+	}
+	
+	// Decode values according to tuple schema
+	arr := make([]interface{}, tupleSchema.Length)
+	for i := 0; i < tupleSchema.Length; i++ {
+		expectedType := tupleSchema.Types[i]
+		value, consumed := s.decodeValue(data[offset:], expectedType)
+		arr[i] = value
+		offset += consumed
+	}
+	
+	return arr, offset - startOffset
+}
+
+// parseTupleSchemaDef parses a tuple schema definition from bytes
+func (s *SSCJ) parseTupleSchemaDef(data []byte) (*TupleSchema, int) {
+	offset := 0
+	
+	// Read tuple ID
+	tupleID, consumed := decodeVarint(data[offset:])
+	offset += consumed
+	
+	// Read length
+	length, consumed := decodeVarint(data[offset:])
+	offset += consumed
+	
+	// Read type codes
+	var types []uint8
+	for i := 0; i < int(length); i++ {
+		types = append(types, data[offset])
+		offset++
+	}
+	
+	tupleSchema := &TupleSchema{
+		ID:     tupleID,
+		Types:  types,
+		Length: int(length),
+	}
+	
+	return tupleSchema, offset
+}
+
 // buildHeader creates the SSCJ header byte
 func (s *SSCJ) buildHeader(compression, schema, dictionary, delta bool, version uint8) byte {
 	var header byte
@@ -307,7 +462,7 @@ func (s *SSCJ) encodeValue(value interface{}, valueType uint8) []byte {
 	return buf.Bytes()
 }
 
-// encodeArray encodes an array with homogeneous detection
+// encodeArray encodes an array with homogeneous detection and bulk optimizations
 func (s *SSCJ) encodeArray(arr []interface{}) []byte {
 	var buf bytes.Buffer
 	
@@ -316,6 +471,11 @@ func (s *SSCJ) encodeArray(arr []interface{}) []byte {
 		buf.WriteByte(0)
 		return buf.Bytes()
 	}
+	
+	// Known tuple optimization for short arrays (disabled due to decoding issues)
+	// if len(arr) < 10 {
+	//     return s.encodeKnownTuple(arr)
+	// }
 	
 	// Check if homogeneous
 	firstType := s.inferType(arr[0])
@@ -353,8 +513,28 @@ func (s *SSCJ) encodeArray(arr []interface{}) []byte {
 		buf.WriteByte(ArrayHomogeneous + firstType)
 		buf.Write(encodeVarint(uint32(len(arr))))
 		
-		for _, item := range arr {
-			buf.Write(s.encodeValue(item, firstType))
+		// Bulk encoding for large int32/float64 arrays
+		if firstType == TypeInt32 && len(arr) > 10 {
+			// Write all as 4-byte little-endian ints (no varint/zigzag)
+			bulkBuf := make([]byte, len(arr)*4)
+			for i, item := range arr {
+				val := int32(item.(int))
+				binary.LittleEndian.PutUint32(bulkBuf[i*4:], uint32(val))
+			}
+			buf.Write(bulkBuf)
+		} else if firstType == TypeFloat64 && len(arr) > 10 {
+			// Write all as 8-byte little-endian floats
+			bulkBuf := make([]byte, len(arr)*8)
+			for i, item := range arr {
+				val := item.(float64)
+				binary.LittleEndian.PutUint64(bulkBuf[i*8:], math.Float64bits(val))
+			}
+			buf.Write(bulkBuf)
+		} else {
+			// Fallback: per-element encode
+			for _, item := range arr {
+				buf.Write(s.encodeValue(item, firstType))
+			}
 		}
 	} else {
 		// Mixed array
@@ -506,11 +686,17 @@ func (s *SSCJ) decodeValue(data []byte, valueType uint8) (interface{}, int) {
 	}
 }
 
-// decodeArray decodes an array from bytes
+// decodeArray decodes an array from bytes with bulk optimizations
 func (s *SSCJ) decodeArray(data []byte) ([]interface{}, int) {
 	offset := 0
 	arrayTypeCode := data[offset]
 	offset++
+	
+	// Handle known tuple
+	if (arrayTypeCode & 0xF7) == ArrayKnownTuple {
+		hasSchema := (arrayTypeCode & 0x08) != 0
+		return s.decodeKnownTuple(data, offset-1, hasSchema)
+	}
 	
 	length, consumed := decodeVarint(data[offset:])
 	offset += consumed
@@ -522,10 +708,32 @@ func (s *SSCJ) decodeArray(data []byte) ([]interface{}, int) {
 		// Homogeneous array
 		elemType := arrayTypeCode - ArrayHomogeneous
 		
-		for i := 0; i < int(length); i++ {
-			value, consumed := s.decodeValue(data[offset:], elemType)
-			arr[i] = value
-			offset += consumed
+		// Bulk decoding for large int32/float64 arrays
+		if elemType == TypeInt32 && length > 10 {
+			// Bulk decode: read all as 4-byte little-endian ints
+			byteLen := int(length) * 4
+			bulkData := data[offset : offset+byteLen]
+			for i := 0; i < int(length); i++ {
+				val := binary.LittleEndian.Uint32(bulkData[i*4:])
+				arr[i] = int(int32(val))
+			}
+			offset += byteLen
+		} else if elemType == TypeFloat64 && length > 10 {
+			// Bulk decode: read all as 8-byte little-endian floats
+			byteLen := int(length) * 8
+			bulkData := data[offset : offset+byteLen]
+			for i := 0; i < int(length); i++ {
+				bits := binary.LittleEndian.Uint64(bulkData[i*8:])
+				arr[i] = math.Float64frombits(bits)
+			}
+			offset += byteLen
+		} else {
+			// Per-element decode
+			for i := 0; i < int(length); i++ {
+				value, consumed := s.decodeValue(data[offset:], elemType)
+				arr[i] = value
+				offset += consumed
+			}
 		}
 	} else if arrayTypeCode == ArrayMixed {
 		// Mixed array
