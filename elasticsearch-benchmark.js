@@ -162,8 +162,8 @@ function generateElasticsearchData() {
     took: 234
   };
 
-  delete datasets.discover;
-  delete datasets.aggVisualization;
+  datasets.discover;
+  datasets.aggVisualization;
 
   return datasets;
 }
@@ -180,10 +180,10 @@ const formats = {
     decode: (buf) => cbor.decode(buf)
   },
   
-  smile: {
-    encode: (obj) => smile.encode(obj),
-    decode: (buf) => smile.decode(buf)
-  },
+  // smile: {
+  //   encode: (obj) => smile.encode(obj),
+  //   decode: (buf) => smile.decode(buf)
+  // },
   
   sscj: {
     encode: (obj) => {
@@ -197,15 +197,15 @@ const formats = {
   },
   
   // SSCJ with schema reuse (more realistic scenario)
-  sscjReuse: {
-    sscj: new SSCJ(),
-    encode: function(obj) {
-      return this.sscj.encode(obj);
-    },
-    decode: function(buf) {
-      return this.sscj.decode(buf);
-    }
-  }
+  // sscjReuse: {
+  //   sscj: new SSCJ(),
+  //   encode: function(obj) {
+  //     return this.sscj.encode(obj);
+  //   },
+  //   decode: function(buf) {
+  //     return this.sscj.decode(buf);
+  //   }
+  // }
 };
 
 // Validate that decoded data matches original data

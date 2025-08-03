@@ -168,7 +168,9 @@ class SSCJ {
     if (firstType === 'int32' || firstType === 'float64') {
       if (firstType === 'int32') {
         for (let i = 1; i < arr.length; i++) {
-          if (typeof arr[i] !== 'number' || !Number.isInteger(arr[i]) || arr[i] < -2147483648 || arr[i] > 2147483647) {
+                    if (typeof arr[i] !== 'number' || !Number.isInteger(arr[i]) || 
+              arr[i] < -2147483648 || arr[i] > 2147483647) {
+
             isHomogeneous = false;
             break;
           }
@@ -185,35 +187,12 @@ class SSCJ {
       isHomogeneous = arr.every(item => this._inferType(item) === firstType);
     }
 
-    // Bulk encoding for large homogeneous int32/float64 arrays
-    const BULK_THRESHOLD = 10;
-    if (isHomogeneous && (firstType === 'int32' || firstType === 'float64') && arr.length > BULK_THRESHOLD) {
+    if (isHomogeneous) {
       const typeCode = TYPE_CODES[firstType];
       const header = Buffer.from([ARRAY_TYPE_CODES.homogeneous + typeCode]);
       const length = Buffer.from(varint.encode(arr.length));
-      // Add a bulk flag byte: 1 = bulk, 0 = per-element
-      const bulkFlag = Buffer.from([1]);
-      let valuesBuf;
-      if (firstType === 'int32') {
-        valuesBuf = Buffer.allocUnsafe(arr.length * 4);
-        for (let i = 0; i < arr.length; i++) {
-          valuesBuf.writeInt32BE(arr[i], i * 4);
-        }
-      } else {
-        valuesBuf = Buffer.allocUnsafe(arr.length * 8);
-        for (let i = 0; i < arr.length; i++) {
-          valuesBuf.writeDoubleBE(arr[i], i * 8);
-        }
-      }
-      return Buffer.concat([header, length, bulkFlag, valuesBuf]);
-    } else if (isHomogeneous) {
-      const typeCode = TYPE_CODES[firstType];
-      const header = Buffer.from([ARRAY_TYPE_CODES.homogeneous + typeCode]);
-      const length = Buffer.from(varint.encode(arr.length));
-      // Add a bulk flag byte: 0 = per-element
-      const bulkFlag = Buffer.from([0]);
       const values = arr.map(item => this._encodeValue(item, firstType));
-      return Buffer.concat([header, length, bulkFlag, ...values]);
+      return Buffer.concat([header, length, ...values]);
     } else {
       const header = Buffer.from([ARRAY_TYPE_CODES.mixed]);
       const length = Buffer.from(varint.encode(arr.length));
@@ -400,25 +379,32 @@ class SSCJ {
     if (arrayTypeCode >= ARRAY_TYPE_CODES.homogeneous && arrayTypeCode < ARRAY_TYPE_CODES.mixed) {
       const typeCode = arrayTypeCode - ARRAY_TYPE_CODES.homogeneous;
       const type = Object.keys(TYPE_CODES).find(key => TYPE_CODES[key] === typeCode);
-      // Read bulk flag
-      const bulkFlag = buffer.readUInt8(offset++);
-      bytesRead += 1;
-      if ((type === 'int32' || type === 'float64') && bulkFlag === 1 && length > 0) {
-        if (type === 'int32') {
-          arr = new Array(length);
-          for (let i = 0; i < length; i++) {
-            arr[i] = buffer.readInt32BE(offset + i * 4);
-          }
-          offset += length * 4;
-          bytesRead += length * 4;
-        } else {
-          // float64
-          // Use Buffer.subarray and Float64Array for fast conversion
-          const floatBuf = buffer.subarray(offset, offset + length * 8);
-          arr = Array.from(new Float64Array(floatBuf.buffer, floatBuf.byteOffset, length));
-          offset += length * 8;
-          bytesRead += length * 8;
+    
+      // Optimization 1: Pre-size arrays to avoid reallocations
+      // Optimization 3: Use typed arrays for numeric data
+      if (type === 'int32' && length > 10) {
+        // Use Int32Array for large integer arrays (common in ESQL)
+        arr = new Int32Array(length);
+
+        for (let i = 0; i < length; i++) {
+          const { value, bytesRead: itemBytesRead } = this._decodeValue(buffer, offset, type);
+          arr[i] = value;
+          offset += itemBytesRead;
+          bytesRead += itemBytesRead;
         }
+        // Convert back to regular array for compatibility
+        arr = Array.from(arr);
+      } else if (type === 'float64' && length > 10) {
+        // Use Float64Array for large float arrays (common in ESQL metrics)
+        arr = new Float64Array(length);
+        for (let i = 0; i < length; i++) {
+          const { value, bytesRead: itemBytesRead } = this._decodeValue(buffer, offset, type);
+          arr[i] = value;
+          offset += itemBytesRead;
+          bytesRead += itemBytesRead;
+        }
+        // Convert back to regular array for compatibility
+        arr = Array.from(arr);
       } else {
         // Per-element decode
         arr = new Array(length);
