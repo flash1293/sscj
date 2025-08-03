@@ -1,17 +1,15 @@
-import SSCJ from './index.js'; // Import SSCJ for encoding/decoding
-import { encode as cborEncode, decode as cborDecode } from 'cbor-x';
+const SSCJ = require('./index.js'); // Import SSCJ for encoding/decoding
+const cborX = require('cbor-x'); // Import cbor-x for CBOR encoding/decoding
+const smileJS = require('smile-js'); // Import smile-js for Smile encoding/decoding
+
 
 const cbor = {
-  encode: cborEncode,
-  decode: cborDecode
+  encode: cborX.encode,
+  decode: cborX.decode
 };
-import {
-  encode as smileEncode,
-  decode as smileDecode
-} from 'smile-js'; // Import smile-js for Smile encoding/decoding
 const smile = {
-  encode: smileEncode,
-  decode: smileDecode
+  encode: smileJS.encode,
+  decode: smileJS.decode
 };
 
 // Generate realistic Elasticsearch response data
@@ -140,6 +138,32 @@ function generateElasticsearchData() {
     response_time_ms: 234,
     took: 234
   };
+
+  datasets.esql_columnar = {
+    columns: [
+      { name: "timestamp", type: "datetime" },
+      { name: "user_id", type: "keyword" },
+      { name: "action", type: "keyword" },
+      { name: "duration_ms", type: "long" },
+      { name: "success", type: "boolean" },
+      { name: "response_time", type: "double" },
+      { name: "cpu_usage", type: "double" }
+    ],
+    values: [
+      Array.from({ length: 3000 }, (_, i) => randomDate()),
+      Array.from({ length: 3000 }, (_, i) => `user_${Math.floor(i / 20) + 1}`),
+      Array.from({ length: 3000 }, (_, i) => ["login", "logout", "view", "edit", "delete", "create"][i % 6]),
+      Array.from({ length: 3000 }, (_, i) => Math.floor(Math.random() * 5000) + 10),
+      Array.from({ length: 3000 }, () => Math.random() > 0.1), // 90% success rate
+      Array.from({ length: 3000 }, () => Math.random() * 1000.0), // response_time floating point
+      Array.from({ length: 3000 }, () => Math.random() * 100.0)   // cpu_usage floating point
+    ],
+    response_time_ms: 234,
+    took: 234
+  };
+
+  delete datasets.discover;
+  delete datasets.aggVisualization;
 
   return datasets;
 }
@@ -413,6 +437,8 @@ function runElasticsearchBenchmarks() {
 }
 
 // Main execution
+if (require.main === module) {
+  console.log('Starting Elasticsearch benchmark...');
   try {
     const results = runElasticsearchBenchmarks();
     
@@ -424,5 +450,5 @@ function runElasticsearchBenchmarks() {
     console.error('❌ Elasticsearch benchmark failed:', error);
     process.exit(1);
   }
-
-// module.exports = { runElasticsearchBenchmarks, generateElasticsearchData, formats };
+}
+module.exports = { runElasticsearchBenchmarks, generateElasticsearchData, formats };
