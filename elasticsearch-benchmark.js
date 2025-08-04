@@ -126,7 +126,7 @@ function generateElasticsearchData() {
       { name: "response_time", type: "double" },
       { name: "cpu_usage", type: "double" }
     ],
-    values: Array.from({ length: 3000 }, (_, i) => [
+    values: Array.from({ length: 10_000 }, (_, i) => [
       randomDate(),
       `user_${Math.floor(i / 20) + 1}`,
       ["login", "logout", "view", "edit", "delete", "create"][i % 6],
@@ -390,7 +390,7 @@ function runElasticsearchBenchmarks() {
       }
       
       // Adjust iterations based on data size
-      const iterations = scenarioName === 'esql' ? 100 : scenarioName === 'discover' ? 200 : 500;
+      const iterations = 1000;
       
       try {
         console.log(`\nBenchmarking ${formatName} ${scenarioName}...`);

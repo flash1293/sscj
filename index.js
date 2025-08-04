@@ -1,5 +1,13 @@
 const varint = require('varint');
 
+// Fast string decoding - TextDecoder for long strings
+let textDecoder;
+try {
+  textDecoder = new TextDecoder();
+} catch(error) {
+  // Node.js older versions or environments without TextDecoder
+}
+
 const TYPE_CODES = {
   int32: 0x00,
   
@@ -631,7 +639,7 @@ class SSCJ {
       const len = varint.decode(buffer, offset);
       const lenBytes = varint.decode.bytes;
       offset += lenBytes;
-      const str = buffer.toString('utf-8', offset, offset + len);
+      const str = fastDecodeString(buffer, offset, len);
       this.stringTable.set(str, id); // Keep forward lookup for encoding
       this.stringIdToValue.set(id, str); // Reverse lookup for decoding
       return { value: str, bytesRead: 1 + idBytes + lenBytes + len };
@@ -640,7 +648,7 @@ class SSCJ {
       const len = varint.decode(buffer, offset);
       const lenBytes = varint.decode.bytes;
       offset += lenBytes;
-      const str = buffer.toString('utf-8', offset, offset + len);
+      const str = fastDecodeString(buffer, offset, len);
       return { value: str, bytesRead: lenBytes + len };
     }
   }
@@ -735,6 +743,72 @@ class SSCJ {
     }
     return { value: arr, bytesRead };
   }
+}
+
+// Fast ASCII string decoding functions (inspired by CBOR-X)
+function fastDecodeString(buffer, offset, length) {
+  // Fast path for short ASCII strings
+  if (length < 16) {
+    const result = shortStringInJS(buffer, offset, length);
+    if (result !== null) return result;
+  }
+  
+  // Medium path for longer ASCII strings
+  if (length < 32) {
+    const result = longStringInJS(buffer, offset, length);
+    if (result !== null) return result;
+  }
+  
+  // Large strings - use native TextDecoder if available
+  if (length > 64 && textDecoder) {
+    return textDecoder.decode(buffer.subarray(offset, offset + length));
+  }
+  
+  // Fallback to Buffer.toString for non-ASCII or when TextDecoder unavailable
+  return buffer.toString('utf-8', offset, offset + length);
+}
+
+function shortStringInJS(buffer, offset, length) {
+  if (length < 4) {
+    if (length === 0) return '';
+    if (length === 1) {
+      const byte = buffer[offset];
+      if (byte & 0x80) return null; // Non-ASCII, fallback
+      return String.fromCharCode(byte);
+    }
+    if (length === 2) {
+      const byte1 = buffer[offset];
+      const byte2 = buffer[offset + 1];
+      if ((byte1 | byte2) & 0x80) return null; // Non-ASCII, fallback
+      return String.fromCharCode(byte1, byte2);
+    }
+    if (length === 3) {
+      const byte1 = buffer[offset];
+      const byte2 = buffer[offset + 1];
+      const byte3 = buffer[offset + 2];
+      if ((byte1 | byte2 | byte3) & 0x80) return null; // Non-ASCII, fallback
+      return String.fromCharCode(byte1, byte2, byte3);
+    }
+  }
+  
+  // 4-15 character strings
+  const bytes = new Array(length);
+  for (let i = 0; i < length; i++) {
+    const byte = buffer[offset + i];
+    if (byte & 0x80) return null; // Non-ASCII, fallback
+    bytes[i] = byte;
+  }
+  return String.fromCharCode(...bytes);
+}
+
+function longStringInJS(buffer, offset, length) {
+  const bytes = new Array(length);
+  for (let i = 0; i < length; i++) {
+    const byte = buffer[offset + i];
+    if (byte & 0x80) return null; // Non-ASCII, fallback
+    bytes[i] = byte;
+  }
+  return String.fromCharCode(...bytes);
 }
 
 module.exports = SSCJ;
