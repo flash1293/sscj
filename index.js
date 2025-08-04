@@ -37,6 +37,7 @@ class SSCJ {
     this.tuplesSent = new Set();
     this.stringTable = new Map();
     this.stringCounts = new Map();
+    this.stringIdToValue = new Map(); // Reverse lookup for performance
     this.nextStringId = 0;
   }
 
@@ -44,8 +45,25 @@ class SSCJ {
     // Reset string table per message
     this.stringTable = new Map();
     this.stringCounts = new Map();
+    this.stringIdToValue = new Map();
     this.nextStringId = 0;
 
+    // Handle non-object root types directly
+    if (Array.isArray(obj)) {
+      // Direct array encoding - no schema needed
+      const header = this._buildHeader(false, false, false, false, 1);
+      const arrayData = this._encodeArray(obj);
+      return Buffer.concat([header, arrayData]);
+    } else if (obj === null || typeof obj !== 'object') {
+      // Direct primitive encoding - no schema needed  
+      const header = this._buildHeader(false, false, false, false, 1);
+      const type = this._inferType(obj);
+      const typeCode = Buffer.from([TYPE_CODES[type]]);
+      const value = this._encodeValue(obj, type);
+      return Buffer.concat([header, typeCode, value]);
+    }
+
+    // Object encoding with schema
     const schemaId = this._getSchemaId(obj);
     const schema = this.schemas.get(schemaId);
 
@@ -72,10 +90,37 @@ class SSCJ {
     // Reset string table per message
     this.stringTable = new Map();
     this.stringCounts = new Map();
+    this.stringIdToValue = new Map();
 
     const header = this._parseHeader(buffer.readUInt8(0));
     let offset = 1;
 
+    // Check if this is a direct array or primitive encoding (no schema)
+    if (!header.schema && offset < buffer.length) {
+      // Check first byte to determine if it's an array or primitive
+      const firstByte = buffer.readUInt8(offset);
+      
+      // Array type codes (0xA0-0xBF range)
+      if (firstByte >= 0xA0 && firstByte <= 0xBF) {
+        // Direct array encoding
+        const { value } = this._decodeArray(buffer, offset);
+        return value;
+      } else if (firstByte <= 0x08) {
+        // Direct primitive encoding with type code (0x00-0x08 range)
+        const typeCode = buffer.readUInt8(offset);
+        const type = Object.keys(TYPE_CODES).find(key => TYPE_CODES[key] === typeCode);
+        if (!type) {
+          // This is not a direct primitive encoding, fall through to schema handling
+        } else {
+          offset++; // Only advance if we're handling primitive
+          const { value } = this._decodeValue(buffer, offset, type);
+          return value;
+        }
+      }
+      // If we reach here, it's likely a schema ID for object decoding
+    }
+
+    // Traditional object encoding with schema
     let schema;
     if (header.schema) {
       const schemaInfo = this._parseSchemaDef(buffer, offset);
@@ -86,6 +131,9 @@ class SSCJ {
       const schemaId = varint.decode(buffer, offset);
       offset += varint.decode.bytes;
       schema = this.schemas.get(schemaId);
+      if (!schema) {
+        throw new Error(`Schema not found for ID: ${schemaId}. Available schemas: ${Array.from(this.schemas.keys())}`);
+      }
     }
 
     const obj = this._parseValuePayload(buffer, offset, schema);
@@ -185,6 +233,7 @@ class SSCJ {
       // Fourth occurrence - start using backreferences, add to table
       const id = this.nextStringId++;
       this.stringTable.set(value, id);
+      this.stringIdToValue.set(id, value); // Reverse lookup for performance
       const strBuf = Buffer.from(value, 'utf-8');
       return Buffer.concat([
         Buffer.from([0xF1]), // new string marker
@@ -572,7 +621,7 @@ class SSCJ {
       offset++;
       const id = varint.decode(buffer, offset);
       const idBytes = varint.decode.bytes;
-      return { value: this.stringTable.get(id), bytesRead: 1 + idBytes };
+      return { value: this.stringIdToValue.get(id), bytesRead: 1 + idBytes };
     } else if (firstByte === 0xF1) {
       // New string with backreference - add to table
       offset++;
@@ -583,7 +632,8 @@ class SSCJ {
       const lenBytes = varint.decode.bytes;
       offset += lenBytes;
       const str = buffer.toString('utf-8', offset, offset + len);
-      this.stringTable.set(id, str);
+      this.stringTable.set(str, id); // Keep forward lookup for encoding
+      this.stringIdToValue.set(id, str); // Reverse lookup for decoding
       return { value: str, bytesRead: 1 + idBytes + lenBytes + len };
     } else {
       // Old format - length-prefixed string (no backreference)

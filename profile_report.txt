@@ -1,0 +1,715 @@
+Statistical profiling result from isolate-0x148008000-46855-v8.log, (4270 ticks, 25 unaccounted, 0 excluded).
+
+ [Shared libraries]:
+   ticks  total  nonlib   name
+     15    0.4%          /usr/lib/system/libsystem_c.dylib
+     12    0.3%          /usr/lib/system/libsystem_pthread.dylib
+     10    0.2%          /usr/lib/system/libsystem_malloc.dylib
+     10    0.2%          /usr/lib/system/libsystem_kernel.dylib
+      8    0.2%          /usr/lib/system/libdyld.dylib
+      6    0.1%          /usr/lib/libc++.1.dylib
+      2    0.0%          /usr/lib/system/libsystem_platform.dylib
+      1    0.0%          /usr/lib/libobjc.A.dylib
+
+ [JavaScript]:
+   ticks  total  nonlib   name
+    327    7.7%    7.8%  JS: *concat node:buffer:578:32
+    293    6.9%    7.0%  JS: *_encodeKnownTuple /Users/joereuter/Clones/sscj/index.js:373:20
+    167    3.9%    4.0%  JS: *_encodeString /Users/joereuter/Clones/sscj/index.js:220:16
+    165    3.9%    3.9%  JS: *_decodeValue /Users/joereuter/Clones/sscj/index.js:571:15
+    112    2.6%    2.7%  JS: *_encodeValue /Users/joereuter/Clones/sscj/index.js:178:15
+    107    2.5%    2.5%  JS: *_decodeArray /Users/joereuter/Clones/sscj/index.js:648:15
+    101    2.4%    2.4%  JS: *from node:buffer:298:28
+     49    1.1%    1.2%  JS: *encode /Users/joereuter/Clones/sscj/node_modules/varint/encode.js:8:16
+     40    0.9%    1.0%  JS: *fromObject node:buffer:537:20
+     35    0.8%    0.8%  JS: *fromString node:buffer:480:20
+     29    0.7%    0.7%  JS: *get node:internal/bootstrap/node:454:8
+     26    0.6%    0.6%  JS: *read /Users/joereuter/Clones/sscj/node_modules/varint/decode.js:6:14
+     23    0.5%    0.5%  JS: *readDoubleBackwards node:internal/buffer:543:29
+     22    0.5%    0.5%  JS: *_encodeArray /Users/joereuter/Clones/sscj/index.js:253:15
+     17    0.4%    0.4%  JS: *getEncodingOps node:buffer:721:24
+     16    0.4%    0.4%  JS: *toString node:buffer:835:46
+     11    0.3%    0.3%  JS: *<anonymous> node:internal/validators:176:40
+      8    0.2%    0.2%  JS: *_zigzagDecode /Users/joereuter/Clones/sscj/index.js:27:16
+      8    0.2%    0.2%  JS: *<anonymous> /Users/joereuter/Clones/sscj/index.js:308:32
+      8    0.2%    0.2%  JS: *<anonymous> /Users/joereuter/Clones/sscj/index.js:283:33
+      6    0.1%    0.1%  JS: *writeUInt8 node:internal/buffer:749:20
+      6    0.1%    0.1%  JS: *_zigzagEncode /Users/joereuter/Clones/sscj/index.js:23:16
+      5    0.1%    0.1%  JS: *readUInt8 node:internal/buffer:250:19
+      5    0.1%    0.1%  JS: *alloc node:buffer:394:30
+      2    0.0%    0.0%  JS: +concat node:buffer:578:32
+      2    0.0%    0.0%  JS: *createPool node:buffer:155:20
+      2    0.0%    0.0%  JS: *_decodeKnownTuple /Users/joereuter/Clones/sscj/index.js:408:20
+      1    0.0%    0.0%  JS: +_parseValuePayloadWithBytes /Users/joereuter/Clones/sscj/index.js:557:30
+      1    0.0%    0.0%  JS: +_getSchemaId /Users/joereuter/Clones/sscj/index.js:324:15
+      1    0.0%    0.0%  JS: +_decodeString /Users/joereuter/Clones/sscj/index.js:616:16
+      1    0.0%    0.0%  JS: +<anonymous> /Users/joereuter/Clones/sscj/index.js:170:38
+      1    0.0%    0.0%  JS: *_parseValuePayloadWithBytes /Users/joereuter/Clones/sscj/index.js:557:30
+      1    0.0%    0.0%  JS: *_copyActual node:buffer:244:21
+      1    0.0%    0.0%  JS: *<anonymous> /Users/joereuter/Clones/sscj/index.js:351:35
+      1    0.0%    0.0%  JS: *<anonymous> /Users/joereuter/Clones/sscj/index.js:170:38
+
+ [C++]:
+   ticks  total  nonlib   name
+    864   20.2%   20.5%  t void node::ExternalReferenceRegistry::RegisterT<void (v8::Local<v8::Name>, v8::Local<v8::Value>, v8::PropertyCallbackInfo<void> const&)>(void (*)(v8::Local<v8::Name>, v8::Local<v8::Value>, v8::PropertyCallbackInfo<void> const&))
+    495   11.6%   11.8%  t _Builtins_CreateTypedArray
+    227    5.3%    5.4%  t _Builtins_LoadGlobalIC
+    201    4.7%    4.8%  t _Builtins_FindOrderedHashMapEntry
+    147    3.4%    3.5%  t _Builtins_TypedArrayPrototypeSet
+    126    3.0%    3.0%  t _Builtins_ArrayPrototypeJoin
+     75    1.8%    1.8%  T __kernelrpc_mach_port_set_attributes
+     74    1.7%    1.8%  t _Builtins_CallApiCallbackOptimizedNoProfiling
+     66    1.5%    1.6%  t _Builtins_MapPrototypeSet
+     60    1.4%    1.4%  t _Builtins_GrowFastSmiOrObjectElements
+     42    1.0%    1.0%  t _Builtins_StringEqual
+     33    0.8%    0.8%  t _hex
+     28    0.7%    0.7%  t _dec
+     20    0.5%    0.5%  t _Builtins_CallFunction_ReceiverIsAny
+     19    0.4%    0.5%  t _Builtins_ObjectPrototypeValueOf
+     13    0.3%    0.3%  t _Builtins_Call_ReceiverIsAny
+     10    0.2%    0.2%  t _Builtins_LoadGlobalICTrampoline
+      9    0.2%    0.2%  t _Builtins_CallFunction_ReceiverIsNullOrUndefined
+      9    0.2%    0.2%  T __kernelrpc_mach_port_request_notification
+      8    0.2%    0.2%  t _Builtins_LoadJoinElement_FastSmiOrObjectElements_0
+      7    0.2%    0.2%  T _mig_dealloc_reply_port
+      6    0.1%    0.1%  t ___commpage_gettimeofday_internal
+      4    0.1%    0.1%  t _Builtins_RecordWriteSaveFP
+      4    0.1%    0.1%  T _host_request_notification
+      3    0.1%    0.1%  t void std::__1::__hash_table<unsigned long long, std::__1::hash<unsigned long long>, std::__1::equal_to<unsigned long long>, std::__1::allocator<unsigned long long>>::__do_rehash<true>(unsigned long)
+      3    0.1%    0.1%  T __simple_sfree
+      2    0.0%    0.0%  t _Builtins_FindOrderedHashSetEntry
+      2    0.0%    0.0%  t _Builtins_ArrayIteratorPrototypeNext
+      2    0.0%    0.0%  T _getattrlist
+      1    0.0%    0.0%  t icu_76::FormattedValueFieldPositionIteratorImpl::appendString(icu_76::UnicodeString, UErrorCode&)
+      1    0.0%    0.0%  t __pthread_joiner_wake
+      1    0.0%    0.0%  t _Builtins_StringAdd_CheckNone
+      1    0.0%    0.0%  t _Builtins_SetPrototypeHas
+      1    0.0%    0.0%  t _Builtins_ReturnReceiver
+      1    0.0%    0.0%  t _Builtins_ReflectApply
+      1    0.0%    0.0%  t _Builtins_ObjectKeys
+      1    0.0%    0.0%  t _Builtins_MapPrototypeHas
+      1    0.0%    0.0%  t _Builtins_LoadIC
+      1    0.0%    0.0%  t _Builtins_KeyedStoreIC
+      1    0.0%    0.0%  t _Builtins_KeyedLoadIC_Megamorphic
+      1    0.0%    0.0%  t _Builtins_KeyedLoadIC
+      1    0.0%    0.0%  t _Builtins_JumpIfToBooleanFalseConstantHandler
+      1    0.0%    0.0%  t _Builtins_JSBuiltinsConstructStub
+      1    0.0%    0.0%  t _Builtins_InterpreterEntryTrampoline
+      1    0.0%    0.0%  t _Builtins_CallVarargs
+      1    0.0%    0.0%  t _Builtins_CallFunction_ReceiverIsNotNullOrUndefined
+      1    0.0%    0.0%  t _Builtins_ArrayMap
+      1    0.0%    0.0%  T _thread_destruct_special_reply_port
+      1    0.0%    0.0%  T _pthread_override_qos_class_start_np
+      1    0.0%    0.0%  T _pthread_attr_destroy
+      1    0.0%    0.0%  T _kdebug_typefilter
+
+ [Summary]:
+   ticks  total  nonlib   name
+   1600   37.5%   38.0%  JavaScript
+   2581   60.4%   61.4%  C++
+    336    7.9%    8.0%  GC
+     64    1.5%          Shared libraries
+     25    0.6%          Unaccounted
+
+ [C++ entry points]:
+   ticks    cpp   total   name
+    494   21.8%   11.6%  t _Builtins_CreateTypedArray
+    378   16.7%    8.9%  t void node::ExternalReferenceRegistry::RegisterT<void (v8::Local<v8::Name>, v8::Local<v8::Value>, v8::PropertyCallbackInfo<void> const&)>(void (*)(v8::Local<v8::Name>, v8::Local<v8::Value>, v8::PropertyCallbackInfo<void> const&))
+    274   12.1%    6.4%  t _Builtins_ArrayPrototypeJoin
+    249   11.0%    5.8%  t _Builtins_TypedArrayPrototypeSet
+    227   10.0%    5.3%  t _Builtins_LoadGlobalIC
+    201    8.9%    4.7%  t _Builtins_FindOrderedHashMapEntry
+    108    4.8%    2.5%  t _Builtins_MapPrototypeSet
+     74    3.3%    1.7%  t _Builtins_CallApiCallbackOptimizedNoProfiling
+     60    2.7%    1.4%  t _Builtins_GrowFastSmiOrObjectElements
+     42    1.9%    1.0%  t _Builtins_StringEqual
+     22    1.0%    0.5%  t _Builtins_TypedArrayConstructor
+     20    0.9%    0.5%  t _Builtins_ObjectPrototypeValueOf
+     20    0.9%    0.5%  t _Builtins_CallFunction_ReceiverIsAny
+     13    0.6%    0.3%  t _Builtins_Call_ReceiverIsAny
+     10    0.4%    0.2%  t _Builtins_LoadGlobalICTrampoline
+      9    0.4%    0.2%  t _Builtins_CallFunction_ReceiverIsNullOrUndefined
+      8    0.4%    0.2%  t _Builtins_LoadJoinElement_FastSmiOrObjectElements_0
+      7    0.3%    0.2%  t _hex
+      5    0.2%    0.1%  t _Builtins_ArrayMap
+      5    0.2%    0.1%  T _mig_dealloc_reply_port
+      4    0.2%    0.1%  t _Builtins_ArrayFrom
+      2    0.1%    0.0%  t _dec
+      2    0.1%    0.0%  t _Builtins_TypedArrayPrototypeToStringTag
+      2    0.1%    0.0%  t _Builtins_RecordWriteSaveFP
+      2    0.1%    0.0%  t _Builtins_FindOrderedHashSetEntry
+      2    0.1%    0.0%  t _Builtins_ArrayIteratorPrototypeNext
+      2    0.1%    0.0%  T _getattrlist
+      1    0.0%    0.0%  t icu_76::FormattedValueFieldPositionIteratorImpl::appendString(icu_76::UnicodeString, UErrorCode&)
+      1    0.0%    0.0%  t _Builtins_SetPrototypeHas
+      1    0.0%    0.0%  t _Builtins_ReturnReceiver
+      1    0.0%    0.0%  t _Builtins_RegExpPrototypeExec
+      1    0.0%    0.0%  t _Builtins_ReflectApply
+      1    0.0%    0.0%  t _Builtins_ObjectKeys
+      1    0.0%    0.0%  t _Builtins_MapPrototypeHas
+      1    0.0%    0.0%  t _Builtins_LoadIC
+      1    0.0%    0.0%  t _Builtins_KeyedStoreIC
+      1    0.0%    0.0%  t _Builtins_KeyedLoadIC_Megamorphic
+      1    0.0%    0.0%  t _Builtins_KeyedLoadIC
+      1    0.0%    0.0%  t _Builtins_JumpIfToBooleanFalseConstantHandler
+      1    0.0%    0.0%  t _Builtins_JSBuiltinsConstructStub
+      1    0.0%    0.0%  t _Builtins_InterpreterEntryTrampoline
+      1    0.0%    0.0%  t _Builtins_CallVarargs
+      1    0.0%    0.0%  t _Builtins_CallFunction_ReceiverIsNotNullOrUndefined
+      1    0.0%    0.0%  T _pthread_attr_destroy
+      1    0.0%    0.0%  T _kdebug_typefilter
+      1    0.0%    0.0%  T __kernelrpc_mach_port_set_attributes
+      1    0.0%    0.0%  T __kernelrpc_mach_port_request_notification
+
+ [Bottom up (heavy) profile]:
+  Note: percentage shows a share of a particular caller in the total
+  amount of its parent calls.
+  Callers occupying less than 1.0% are not shown.
+
+   ticks parent  name
+    864   20.2%  t void node::ExternalReferenceRegistry::RegisterT<void (v8::Local<v8::Name>, v8::Local<v8::Value>, v8::PropertyCallbackInfo<void> const&)>(void (*)(v8::Local<v8::Name>, v8::Local<v8::Value>, v8::PropertyCallbackInfo<void> const&))
+    150   17.4%    JS: *toString node:buffer:835:46
+    150  100.0%      JS: *_decodeValue /Users/joereuter/Clones/sscj/index.js:571:15
+    145   96.7%        JS: *_decodeArray /Users/joereuter/Clones/sscj/index.js:648:15
+    145  100.0%          JS: *_decodeValue /Users/joereuter/Clones/sscj/index.js:571:15
+    145  100.0%            JS: *_decodeArray /Users/joereuter/Clones/sscj/index.js:648:15
+      4    2.7%        JS: *_decodeKnownTuple /Users/joereuter/Clones/sscj/index.js:408:20
+      4  100.0%          JS: +_decodeArray /Users/joereuter/Clones/sscj/index.js:648:15
+      4  100.0%            JS: *_decodeValue /Users/joereuter/Clones/sscj/index.js:571:15
+    106   12.3%    JS: *concat node:buffer:578:32
+     44   41.5%      JS: *_encodeKnownTuple /Users/joereuter/Clones/sscj/index.js:373:20
+     42   95.5%        JS: *_encodeArray /Users/joereuter/Clones/sscj/index.js:253:15
+     42  100.0%          JS: *_encodeValue /Users/joereuter/Clones/sscj/index.js:178:15
+     42  100.0%            JS: *<anonymous> /Users/joereuter/Clones/sscj/index.js:308:32
+      2    4.5%        JS: +_encodeArray /Users/joereuter/Clones/sscj/index.js:253:15
+      2  100.0%          JS: *_encodeValue /Users/joereuter/Clones/sscj/index.js:178:15
+      2  100.0%            JS: *<anonymous> /Users/joereuter/Clones/sscj/index.js:308:32
+     33   31.1%      JS: *_encodeString /Users/joereuter/Clones/sscj/index.js:220:16
+     33  100.0%        JS: *_encodeValue /Users/joereuter/Clones/sscj/index.js:178:15
+     33  100.0%          JS: *_encodeKnownTuple /Users/joereuter/Clones/sscj/index.js:373:20
+     32   97.0%            JS: *_encodeArray /Users/joereuter/Clones/sscj/index.js:253:15
+      1    3.0%            JS: +_encodeArray /Users/joereuter/Clones/sscj/index.js:253:15
+     10    9.4%      JS: *_encodeArray /Users/joereuter/Clones/sscj/index.js:253:15
+     10  100.0%        JS: *_encodeValue /Users/joereuter/Clones/sscj/index.js:178:15
+      7   70.0%          JS: *<anonymous> /Users/joereuter/Clones/sscj/index.js:170:38
+      7  100.0%            t _Builtins_ArrayMap
+      3   30.0%          JS: +<anonymous> /Users/joereuter/Clones/sscj/index.js:170:38
+      3  100.0%            t _Builtins_ArrayMap
+      8    7.5%      JS: ^encode /Users/joereuter/Clones/sscj/index.js:44:9
+      8  100.0%        JS: ~runScenario /Users/joereuter/Clones/sscj/run-for-profiler.js:30:21
+      8  100.0%          JS: ~runForProfiler /Users/joereuter/Clones/sscj/run-for-profiler.js:5:24
+      8  100.0%            JS: ~main /Users/joereuter/Clones/sscj/run-for-profiler.js:135:14
+      6    5.7%      JS: +encode /Users/joereuter/Clones/sscj/index.js:44:9
+      6  100.0%        JS: ~runScenario /Users/joereuter/Clones/sscj/run-for-profiler.js:30:21
+      6  100.0%          JS: ~runForProfiler /Users/joereuter/Clones/sscj/run-for-profiler.js:5:24
+      6  100.0%            JS: ~main /Users/joereuter/Clones/sscj/run-for-profiler.js:135:14
+      2    1.9%      JS: ~_buildValuePayload /Users/joereuter/Clones/sscj/index.js:169:21
+      2  100.0%        JS: ~encode /Users/joereuter/Clones/sscj/index.js:44:9
+      2  100.0%          JS: ~runScenario /Users/joereuter/Clones/sscj/run-for-profiler.js:30:21
+      2  100.0%            JS: ~runForProfiler /Users/joereuter/Clones/sscj/run-for-profiler.js:5:24
+    102   11.8%    t _Builtins_TypedArrayPrototypeSet
+     53   52.0%      JS: *from node:buffer:298:28
+     31   58.5%        JS: *_encodeKnownTuple /Users/joereuter/Clones/sscj/index.js:373:20
+     31  100.0%          JS: *_encodeArray /Users/joereuter/Clones/sscj/index.js:253:15
+     31  100.0%            JS: *_encodeValue /Users/joereuter/Clones/sscj/index.js:178:15
+     13   24.5%        JS: *_encodeValue /Users/joereuter/Clones/sscj/index.js:178:15
+     13  100.0%          JS: *_encodeKnownTuple /Users/joereuter/Clones/sscj/index.js:373:20
+     13  100.0%            JS: *_encodeArray /Users/joereuter/Clones/sscj/index.js:253:15
+      9   17.0%        JS: *_encodeString /Users/joereuter/Clones/sscj/index.js:220:16
+      9  100.0%          JS: *_encodeValue /Users/joereuter/Clones/sscj/index.js:178:15
+      9  100.0%            JS: *_encodeKnownTuple /Users/joereuter/Clones/sscj/index.js:373:20
+     49   48.0%      JS: *fromObject node:buffer:537:20
+     48   98.0%        JS: *_encodeString /Users/joereuter/Clones/sscj/index.js:220:16
+     48  100.0%          JS: *_encodeValue /Users/joereuter/Clones/sscj/index.js:178:15
+     48  100.0%            JS: *_encodeKnownTuple /Users/joereuter/Clones/sscj/index.js:373:20
+      1    2.0%        JS: +from node:buffer:298:28
+      1  100.0%          JS: +_encodeKnownTuple /Users/joereuter/Clones/sscj/index.js:373:20
+      1  100.0%            JS: ^_encodeArray /Users/joereuter/Clones/sscj/index.js:253:15
+     97   11.2%    t _Builtins_ArrayPrototypeJoin
+     96   99.0%      JS: *_encodeKnownTuple /Users/joereuter/Clones/sscj/index.js:373:20
+     91   94.8%        JS: *_encodeArray /Users/joereuter/Clones/sscj/index.js:253:15
+     91  100.0%          JS: *_encodeValue /Users/joereuter/Clones/sscj/index.js:178:15
+     91  100.0%            JS: *<anonymous> /Users/joereuter/Clones/sscj/index.js:308:32
+      5    5.2%        JS: +_encodeArray /Users/joereuter/Clones/sscj/index.js:253:15
+      5  100.0%          JS: *_encodeValue /Users/joereuter/Clones/sscj/index.js:178:15
+      5  100.0%            JS: *<anonymous> /Users/joereuter/Clones/sscj/index.js:308:32
+      1    1.0%      JS: +_getTupleSchemaId /Users/joereuter/Clones/sscj/index.js:349:20
+      1  100.0%        JS: +_encodeKnownTuple /Users/joereuter/Clones/sscj/index.js:373:20
+      1  100.0%          JS: +_encodeArray /Users/joereuter/Clones/sscj/index.js:253:15
+      1  100.0%            JS: *_encodeValue /Users/joereuter/Clones/sscj/index.js:178:15
+     56    6.5%    JS: *fromString node:buffer:480:20
+     56  100.0%      JS: *_encodeString /Users/joereuter/Clones/sscj/index.js:220:16
+     56  100.0%        JS: *_encodeValue /Users/joereuter/Clones/sscj/index.js:178:15
+     55   98.2%          JS: *_encodeKnownTuple /Users/joereuter/Clones/sscj/index.js:373:20
+     51   92.7%            JS: *_encodeArray /Users/joereuter/Clones/sscj/index.js:253:15
+      4    7.3%            JS: +_encodeArray /Users/joereuter/Clones/sscj/index.js:253:15
+      1    1.8%          JS: +<anonymous> /Users/joereuter/Clones/sscj/index.js:170:38
+      1  100.0%            t _Builtins_ArrayMap
+     42    4.9%    t _Builtins_MapPrototypeSet
+     35   83.3%      JS: *_encodeString /Users/joereuter/Clones/sscj/index.js:220:16
+     35  100.0%        JS: *_encodeValue /Users/joereuter/Clones/sscj/index.js:178:15
+     33   94.3%          JS: *_encodeKnownTuple /Users/joereuter/Clones/sscj/index.js:373:20
+     32   97.0%            JS: *_encodeArray /Users/joereuter/Clones/sscj/index.js:253:15
+      1    3.0%            JS: +_encodeArray /Users/joereuter/Clones/sscj/index.js:253:15
+      1    2.9%          JS: *_buildValuePayload /Users/joereuter/Clones/sscj/index.js:169:21
+      1  100.0%            JS: *_encodeValue /Users/joereuter/Clones/sscj/index.js:178:15
+      1    2.9%          JS: *<anonymous> /Users/joereuter/Clones/sscj/index.js:392:28
+      1  100.0%            t _Builtins_ArrayMap
+      7   16.7%      JS: *_decodeValue /Users/joereuter/Clones/sscj/index.js:571:15
+      7  100.0%        JS: *_decodeArray /Users/joereuter/Clones/sscj/index.js:648:15
+      7  100.0%          JS: *_decodeValue /Users/joereuter/Clones/sscj/index.js:571:15
+      7  100.0%            JS: *_decodeArray /Users/joereuter/Clones/sscj/index.js:648:15
+     16    1.9%    JS: *from node:buffer:298:28
+      7   43.8%      JS: *_encodeKnownTuple /Users/joereuter/Clones/sscj/index.js:373:20
+      7  100.0%        JS: *_encodeArray /Users/joereuter/Clones/sscj/index.js:253:15
+      7  100.0%          JS: *_encodeValue /Users/joereuter/Clones/sscj/index.js:178:15
+      7  100.0%            JS: *<anonymous> /Users/joereuter/Clones/sscj/index.js:308:32
+      5   31.3%      JS: *_encodeString /Users/joereuter/Clones/sscj/index.js:220:16
+      5  100.0%        JS: *_encodeValue /Users/joereuter/Clones/sscj/index.js:178:15
+      5  100.0%          JS: *_encodeKnownTuple /Users/joereuter/Clones/sscj/index.js:373:20
+      5  100.0%            JS: *_encodeArray /Users/joereuter/Clones/sscj/index.js:253:15
+      4   25.0%      JS: *_encodeValue /Users/joereuter/Clones/sscj/index.js:178:15
+      4  100.0%        JS: *_encodeKnownTuple /Users/joereuter/Clones/sscj/index.js:373:20
+      4  100.0%          JS: *_encodeArray /Users/joereuter/Clones/sscj/index.js:253:15
+      4  100.0%            JS: *_encodeValue /Users/joereuter/Clones/sscj/index.js:178:15
+     15    1.7%    JS: *_encodeString /Users/joereuter/Clones/sscj/index.js:220:16
+     15  100.0%      JS: *_encodeValue /Users/joereuter/Clones/sscj/index.js:178:15
+     15  100.0%        JS: *_encodeKnownTuple /Users/joereuter/Clones/sscj/index.js:373:20
+     15  100.0%          JS: *_encodeArray /Users/joereuter/Clones/sscj/index.js:253:15
+     15  100.0%            JS: *_encodeValue /Users/joereuter/Clones/sscj/index.js:178:15
+      9    1.0%    t _Builtins_TypedArrayConstructor
+      9  100.0%      JS: *createPool node:buffer:155:20
+      6   66.7%        JS: *fromString node:buffer:480:20
+      6  100.0%          JS: *_encodeString /Users/joereuter/Clones/sscj/index.js:220:16
+      6  100.0%            JS: *_encodeValue /Users/joereuter/Clones/sscj/index.js:178:15
+      3   33.3%        JS: *concat node:buffer:578:32
+      3  100.0%          JS: *_encodeKnownTuple /Users/joereuter/Clones/sscj/index.js:373:20
+      3  100.0%            JS: *_encodeArray /Users/joereuter/Clones/sscj/index.js:253:15
+
+    495   11.6%  t _Builtins_CreateTypedArray
+    129   26.1%    JS: *from node:buffer:298:28
+     56   43.4%      JS: *_encodeKnownTuple /Users/joereuter/Clones/sscj/index.js:373:20
+     53   94.6%        JS: *_encodeArray /Users/joereuter/Clones/sscj/index.js:253:15
+     53  100.0%          JS: *_encodeValue /Users/joereuter/Clones/sscj/index.js:178:15
+     53  100.0%            JS: *<anonymous> /Users/joereuter/Clones/sscj/index.js:308:32
+      3    5.4%        JS: +_encodeArray /Users/joereuter/Clones/sscj/index.js:253:15
+      3  100.0%          JS: *_encodeValue /Users/joereuter/Clones/sscj/index.js:178:15
+      3  100.0%            JS: *<anonymous> /Users/joereuter/Clones/sscj/index.js:308:32
+     47   36.4%      JS: *_encodeString /Users/joereuter/Clones/sscj/index.js:220:16
+     47  100.0%        JS: *_encodeValue /Users/joereuter/Clones/sscj/index.js:178:15
+     47  100.0%          JS: *_encodeKnownTuple /Users/joereuter/Clones/sscj/index.js:373:20
+     45   95.7%            JS: *_encodeArray /Users/joereuter/Clones/sscj/index.js:253:15
+      2    4.3%            JS: +_encodeArray /Users/joereuter/Clones/sscj/index.js:253:15
+     25   19.4%      JS: *_encodeValue /Users/joereuter/Clones/sscj/index.js:178:15
+     25  100.0%        JS: *_encodeKnownTuple /Users/joereuter/Clones/sscj/index.js:373:20
+     24   96.0%          JS: *_encodeArray /Users/joereuter/Clones/sscj/index.js:253:15
+     24  100.0%            JS: *_encodeValue /Users/joereuter/Clones/sscj/index.js:178:15
+      1    4.0%          JS: +_encodeArray /Users/joereuter/Clones/sscj/index.js:253:15
+      1  100.0%            JS: *_encodeValue /Users/joereuter/Clones/sscj/index.js:178:15
+    124   25.1%    JS: *concat node:buffer:578:32
+     95   76.6%      JS: *_encodeString /Users/joereuter/Clones/sscj/index.js:220:16
+     95  100.0%        JS: *_encodeValue /Users/joereuter/Clones/sscj/index.js:178:15
+     95  100.0%          JS: *_encodeKnownTuple /Users/joereuter/Clones/sscj/index.js:373:20
+     92   96.8%            JS: *_encodeArray /Users/joereuter/Clones/sscj/index.js:253:15
+      2    2.1%            JS: +_encodeArray /Users/joereuter/Clones/sscj/index.js:253:15
+      1    1.1%            JS: ^_encodeArray /Users/joereuter/Clones/sscj/index.js:253:15
+     29   23.4%      JS: *_encodeKnownTuple /Users/joereuter/Clones/sscj/index.js:373:20
+     29  100.0%        JS: *_encodeArray /Users/joereuter/Clones/sscj/index.js:253:15
+     29  100.0%          JS: *_encodeValue /Users/joereuter/Clones/sscj/index.js:178:15
+     29  100.0%            JS: *<anonymous> /Users/joereuter/Clones/sscj/index.js:308:32
+    103   20.8%    JS: *fromObject node:buffer:537:20
+    103  100.0%      JS: *_encodeString /Users/joereuter/Clones/sscj/index.js:220:16
+    103  100.0%        JS: *_encodeValue /Users/joereuter/Clones/sscj/index.js:178:15
+    103  100.0%          JS: *_encodeKnownTuple /Users/joereuter/Clones/sscj/index.js:373:20
+    100   97.1%            JS: *_encodeArray /Users/joereuter/Clones/sscj/index.js:253:15
+      3    2.9%            JS: +_encodeArray /Users/joereuter/Clones/sscj/index.js:253:15
+     59   11.9%    JS: *_encodeValue /Users/joereuter/Clones/sscj/index.js:178:15
+     59  100.0%      JS: *_encodeKnownTuple /Users/joereuter/Clones/sscj/index.js:373:20
+     56   94.9%        JS: *_encodeArray /Users/joereuter/Clones/sscj/index.js:253:15
+     56  100.0%          JS: *_encodeValue /Users/joereuter/Clones/sscj/index.js:178:15
+     56  100.0%            JS: *<anonymous> /Users/joereuter/Clones/sscj/index.js:308:32
+      3    5.1%        JS: +_encodeArray /Users/joereuter/Clones/sscj/index.js:253:15
+      3  100.0%          JS: *_encodeValue /Users/joereuter/Clones/sscj/index.js:178:15
+      3  100.0%            JS: *<anonymous> /Users/joereuter/Clones/sscj/index.js:308:32
+     44    8.9%    JS: *fromString node:buffer:480:20
+     44  100.0%      JS: *_encodeString /Users/joereuter/Clones/sscj/index.js:220:16
+     44  100.0%        JS: *_encodeValue /Users/joereuter/Clones/sscj/index.js:178:15
+     42   95.5%          JS: *_encodeKnownTuple /Users/joereuter/Clones/sscj/index.js:373:20
+     41   97.6%            JS: *_encodeArray /Users/joereuter/Clones/sscj/index.js:253:15
+      1    2.4%            JS: +_encodeArray /Users/joereuter/Clones/sscj/index.js:253:15
+      1    2.3%          JS: +<anonymous> /Users/joereuter/Clones/sscj/index.js:170:38
+      1  100.0%            t _Builtins_ArrayMap
+      1    2.3%          JS: *<anonymous> /Users/joereuter/Clones/sscj/index.js:392:28
+      1  100.0%            t _Builtins_ArrayMap
+     33    6.7%    JS: *alloc node:buffer:394:30
+     33  100.0%      JS: *_encodeValue /Users/joereuter/Clones/sscj/index.js:178:15
+     33  100.0%        JS: *_encodeKnownTuple /Users/joereuter/Clones/sscj/index.js:373:20
+     31   93.9%          JS: *_encodeArray /Users/joereuter/Clones/sscj/index.js:253:15
+     31  100.0%            JS: *_encodeValue /Users/joereuter/Clones/sscj/index.js:178:15
+      2    6.1%          JS: +_encodeArray /Users/joereuter/Clones/sscj/index.js:253:15
+      2  100.0%            JS: *_encodeValue /Users/joereuter/Clones/sscj/index.js:178:15
+
+    327    7.7%  JS: *concat node:buffer:578:32
+    170   52.0%    JS: *_encodeKnownTuple /Users/joereuter/Clones/sscj/index.js:373:20
+    161   94.7%      JS: *_encodeArray /Users/joereuter/Clones/sscj/index.js:253:15
+    161  100.0%        JS: *_encodeValue /Users/joereuter/Clones/sscj/index.js:178:15
+    161  100.0%          JS: *<anonymous> /Users/joereuter/Clones/sscj/index.js:308:32
+    161  100.0%            JS: *_encodeArray /Users/joereuter/Clones/sscj/index.js:253:15
+      9    5.3%      JS: +_encodeArray /Users/joereuter/Clones/sscj/index.js:253:15
+      9  100.0%        JS: *_encodeValue /Users/joereuter/Clones/sscj/index.js:178:15
+      9  100.0%          JS: *<anonymous> /Users/joereuter/Clones/sscj/index.js:308:32
+      9  100.0%            t _Builtins_ArrayMap
+    132   40.4%    JS: *_encodeString /Users/joereuter/Clones/sscj/index.js:220:16
+    132  100.0%      JS: *_encodeValue /Users/joereuter/Clones/sscj/index.js:178:15
+    131   99.2%        JS: *_encodeKnownTuple /Users/joereuter/Clones/sscj/index.js:373:20
+    126   96.2%          JS: *_encodeArray /Users/joereuter/Clones/sscj/index.js:253:15
+    126  100.0%            JS: *_encodeValue /Users/joereuter/Clones/sscj/index.js:178:15
+      5    3.8%          JS: +_encodeArray /Users/joereuter/Clones/sscj/index.js:253:15
+      5  100.0%            JS: *_encodeValue /Users/joereuter/Clones/sscj/index.js:178:15
+     20    6.1%    JS: *_encodeArray /Users/joereuter/Clones/sscj/index.js:253:15
+     20  100.0%      JS: *_encodeValue /Users/joereuter/Clones/sscj/index.js:178:15
+     11   55.0%        JS: *<anonymous> /Users/joereuter/Clones/sscj/index.js:170:38
+     11  100.0%          t _Builtins_ArrayMap
+      8   72.7%            JS: +encode /Users/joereuter/Clones/sscj/index.js:44:9
+      3   27.3%            JS: +_buildValuePayload /Users/joereuter/Clones/sscj/index.js:169:21
+      7   35.0%        JS: +<anonymous> /Users/joereuter/Clones/sscj/index.js:170:38
+      7  100.0%          t _Builtins_ArrayMap
+      7  100.0%            JS: +_buildValuePayload /Users/joereuter/Clones/sscj/index.js:169:21
+      2   10.0%        JS: *<anonymous> /Users/joereuter/Clones/sscj/index.js:308:32
+      2  100.0%          JS: *_encodeArray /Users/joereuter/Clones/sscj/index.js:253:15
+      2  100.0%            JS: *_encodeValue /Users/joereuter/Clones/sscj/index.js:178:15
+
+    293    6.9%  JS: *_encodeKnownTuple /Users/joereuter/Clones/sscj/index.js:373:20
+    273   93.2%    JS: *_encodeArray /Users/joereuter/Clones/sscj/index.js:253:15
+    273  100.0%      JS: *_encodeValue /Users/joereuter/Clones/sscj/index.js:178:15
+    273  100.0%        JS: *<anonymous> /Users/joereuter/Clones/sscj/index.js:308:32
+    273  100.0%          JS: *_encodeArray /Users/joereuter/Clones/sscj/index.js:253:15
+    273  100.0%            JS: *_encodeValue /Users/joereuter/Clones/sscj/index.js:178:15
+     18    6.1%    JS: +_encodeArray /Users/joereuter/Clones/sscj/index.js:253:15
+     18  100.0%      JS: *_encodeValue /Users/joereuter/Clones/sscj/index.js:178:15
+     18  100.0%        JS: *<anonymous> /Users/joereuter/Clones/sscj/index.js:308:32
+     18  100.0%          t _Builtins_ArrayMap
+     18  100.0%            JS: +_encodeArray /Users/joereuter/Clones/sscj/index.js:253:15
+
+    227    5.3%  t _Builtins_LoadGlobalIC
+    116   51.1%    JS: *_encodeString /Users/joereuter/Clones/sscj/index.js:220:16
+    116  100.0%      JS: *_encodeValue /Users/joereuter/Clones/sscj/index.js:178:15
+    115   99.1%        JS: *_encodeKnownTuple /Users/joereuter/Clones/sscj/index.js:373:20
+    108   93.9%          JS: *_encodeArray /Users/joereuter/Clones/sscj/index.js:253:15
+    108  100.0%            JS: *_encodeValue /Users/joereuter/Clones/sscj/index.js:178:15
+      7    6.1%          JS: +_encodeArray /Users/joereuter/Clones/sscj/index.js:253:15
+      7  100.0%            JS: *_encodeValue /Users/joereuter/Clones/sscj/index.js:178:15
+     65   28.6%    JS: *_encodeValue /Users/joereuter/Clones/sscj/index.js:178:15
+     65  100.0%      JS: *_encodeKnownTuple /Users/joereuter/Clones/sscj/index.js:373:20
+     64   98.5%        JS: *_encodeArray /Users/joereuter/Clones/sscj/index.js:253:15
+     64  100.0%          JS: *_encodeValue /Users/joereuter/Clones/sscj/index.js:178:15
+     64  100.0%            JS: *<anonymous> /Users/joereuter/Clones/sscj/index.js:308:32
+      1    1.5%        JS: +_encodeArray /Users/joereuter/Clones/sscj/index.js:253:15
+      1  100.0%          JS: *_encodeValue /Users/joereuter/Clones/sscj/index.js:178:15
+      1  100.0%            JS: *<anonymous> /Users/joereuter/Clones/sscj/index.js:308:32
+     45   19.8%    JS: *_encodeKnownTuple /Users/joereuter/Clones/sscj/index.js:373:20
+     43   95.6%      JS: *_encodeArray /Users/joereuter/Clones/sscj/index.js:253:15
+     43  100.0%        JS: *_encodeValue /Users/joereuter/Clones/sscj/index.js:178:15
+     43  100.0%          JS: *<anonymous> /Users/joereuter/Clones/sscj/index.js:308:32
+     43  100.0%            JS: *_encodeArray /Users/joereuter/Clones/sscj/index.js:253:15
+      2    4.4%      JS: +_encodeArray /Users/joereuter/Clones/sscj/index.js:253:15
+      2  100.0%        JS: *_encodeValue /Users/joereuter/Clones/sscj/index.js:178:15
+      2  100.0%          JS: *<anonymous> /Users/joereuter/Clones/sscj/index.js:308:32
+      2  100.0%            t _Builtins_ArrayMap
+
+    201    4.7%  t _Builtins_FindOrderedHashMapEntry
+    195   97.0%    JS: *_encodeString /Users/joereuter/Clones/sscj/index.js:220:16
+    195  100.0%      JS: *_encodeValue /Users/joereuter/Clones/sscj/index.js:178:15
+    195  100.0%        JS: *_encodeKnownTuple /Users/joereuter/Clones/sscj/index.js:373:20
+    191   97.9%          JS: *_encodeArray /Users/joereuter/Clones/sscj/index.js:253:15
+    191  100.0%            JS: *_encodeValue /Users/joereuter/Clones/sscj/index.js:178:15
+      4    2.1%          JS: +_encodeArray /Users/joereuter/Clones/sscj/index.js:253:15
+      4  100.0%            JS: *_encodeValue /Users/joereuter/Clones/sscj/index.js:178:15
+      3    1.5%    JS: *_encodeValue /Users/joereuter/Clones/sscj/index.js:178:15
+      3  100.0%      JS: *_encodeKnownTuple /Users/joereuter/Clones/sscj/index.js:373:20
+      3  100.0%        JS: *_encodeArray /Users/joereuter/Clones/sscj/index.js:253:15
+      3  100.0%          JS: *_encodeValue /Users/joereuter/Clones/sscj/index.js:178:15
+      3  100.0%            JS: *<anonymous> /Users/joereuter/Clones/sscj/index.js:308:32
+
+    167    3.9%  JS: *_encodeString /Users/joereuter/Clones/sscj/index.js:220:16
+    164   98.2%    JS: *_encodeValue /Users/joereuter/Clones/sscj/index.js:178:15
+    164  100.0%      JS: *_encodeKnownTuple /Users/joereuter/Clones/sscj/index.js:373:20
+    159   97.0%        JS: *_encodeArray /Users/joereuter/Clones/sscj/index.js:253:15
+    159  100.0%          JS: *_encodeValue /Users/joereuter/Clones/sscj/index.js:178:15
+    159  100.0%            JS: *<anonymous> /Users/joereuter/Clones/sscj/index.js:308:32
+      4    2.4%        JS: +_encodeArray /Users/joereuter/Clones/sscj/index.js:253:15
+      4  100.0%          JS: *_encodeValue /Users/joereuter/Clones/sscj/index.js:178:15
+      4  100.0%            JS: *<anonymous> /Users/joereuter/Clones/sscj/index.js:308:32
+      3    1.8%    JS: *_encodeKnownTuple /Users/joereuter/Clones/sscj/index.js:373:20
+      3  100.0%      JS: *_encodeArray /Users/joereuter/Clones/sscj/index.js:253:15
+      3  100.0%        JS: *_encodeValue /Users/joereuter/Clones/sscj/index.js:178:15
+      3  100.0%          JS: *<anonymous> /Users/joereuter/Clones/sscj/index.js:308:32
+      3  100.0%            JS: *_encodeArray /Users/joereuter/Clones/sscj/index.js:253:15
+
+    165    3.9%  JS: *_decodeValue /Users/joereuter/Clones/sscj/index.js:571:15
+    154   93.3%    JS: *_decodeArray /Users/joereuter/Clones/sscj/index.js:648:15
+    154  100.0%      JS: *_decodeValue /Users/joereuter/Clones/sscj/index.js:571:15
+    145   94.2%        JS: *_decodeArray /Users/joereuter/Clones/sscj/index.js:648:15
+    145  100.0%          JS: *_decodeValue /Users/joereuter/Clones/sscj/index.js:571:15
+    112   77.2%            JS: +_parseValuePayload /Users/joereuter/Clones/sscj/index.js:546:21
+     33   22.8%            JS: ^_parseValuePayload /Users/joereuter/Clones/sscj/index.js:546:21
+      7    4.5%        JS: +_parseValuePayload /Users/joereuter/Clones/sscj/index.js:546:21
+      6   85.7%          JS: +decode /Users/joereuter/Clones/sscj/index.js:89:9
+      6  100.0%            JS: ~runScenario /Users/joereuter/Clones/sscj/run-for-profiler.js:30:21
+      1   14.3%          JS: ^decode /Users/joereuter/Clones/sscj/index.js:89:9
+      1  100.0%            JS: ~runScenario /Users/joereuter/Clones/sscj/run-for-profiler.js:30:21
+      2    1.3%        JS: ^_parseValuePayload /Users/joereuter/Clones/sscj/index.js:546:21
+      2  100.0%          JS: ^decode /Users/joereuter/Clones/sscj/index.js:89:9
+      2  100.0%            JS: ~runScenario /Users/joereuter/Clones/sscj/run-for-profiler.js:30:21
+      9    5.5%    JS: *_decodeValue /Users/joereuter/Clones/sscj/index.js:571:15
+      9  100.0%      JS: *_decodeArray /Users/joereuter/Clones/sscj/index.js:648:15
+      9  100.0%        JS: *_decodeValue /Users/joereuter/Clones/sscj/index.js:571:15
+      8   88.9%          JS: +_parseValuePayload /Users/joereuter/Clones/sscj/index.js:546:21
+      7   87.5%            JS: +decode /Users/joereuter/Clones/sscj/index.js:89:9
+      1   12.5%            JS: ^decode /Users/joereuter/Clones/sscj/index.js:89:9
+      1   11.1%          JS: ^_parseValuePayload /Users/joereuter/Clones/sscj/index.js:546:21
+      1  100.0%            JS: ^decode /Users/joereuter/Clones/sscj/index.js:89:9
+      2    1.2%    JS: *_decodeKnownTuple /Users/joereuter/Clones/sscj/index.js:408:20
+      2  100.0%      JS: +_decodeArray /Users/joereuter/Clones/sscj/index.js:648:15
+      2  100.0%        JS: *_decodeValue /Users/joereuter/Clones/sscj/index.js:571:15
+      2  100.0%          JS: +_decodeArray /Users/joereuter/Clones/sscj/index.js:648:15
+      2  100.0%            JS: *_decodeValue /Users/joereuter/Clones/sscj/index.js:571:15
+
+    147    3.4%  t _Builtins_TypedArrayPrototypeSet
+     79   53.7%    JS: *from node:buffer:298:28
+     34   43.0%      JS: *_encodeKnownTuple /Users/joereuter/Clones/sscj/index.js:373:20
+     33   97.1%        JS: *_encodeArray /Users/joereuter/Clones/sscj/index.js:253:15
+     33  100.0%          JS: *_encodeValue /Users/joereuter/Clones/sscj/index.js:178:15
+     33  100.0%            JS: *<anonymous> /Users/joereuter/Clones/sscj/index.js:308:32
+      1    2.9%        JS: +_encodeArray /Users/joereuter/Clones/sscj/index.js:253:15
+      1  100.0%          JS: *_encodeValue /Users/joereuter/Clones/sscj/index.js:178:15
+      1  100.0%            JS: *<anonymous> /Users/joereuter/Clones/sscj/index.js:308:32
+     28   35.4%      JS: *_encodeString /Users/joereuter/Clones/sscj/index.js:220:16
+     28  100.0%        JS: *_encodeValue /Users/joereuter/Clones/sscj/index.js:178:15
+     28  100.0%          JS: *_encodeKnownTuple /Users/joereuter/Clones/sscj/index.js:373:20
+     27   96.4%            JS: *_encodeArray /Users/joereuter/Clones/sscj/index.js:253:15
+      1    3.6%            JS: +_encodeArray /Users/joereuter/Clones/sscj/index.js:253:15
+     17   21.5%      JS: *_encodeValue /Users/joereuter/Clones/sscj/index.js:178:15
+     14   82.4%        JS: *_encodeKnownTuple /Users/joereuter/Clones/sscj/index.js:373:20
+     14  100.0%          JS: *_encodeArray /Users/joereuter/Clones/sscj/index.js:253:15
+     14  100.0%            JS: *_encodeValue /Users/joereuter/Clones/sscj/index.js:178:15
+      2   11.8%        JS: *<anonymous> /Users/joereuter/Clones/sscj/index.js:170:38
+      2  100.0%          t _Builtins_ArrayMap
+      2  100.0%            JS: +encode /Users/joereuter/Clones/sscj/index.js:44:9
+      1    5.9%        JS: *<anonymous> /Users/joereuter/Clones/sscj/index.js:392:28
+      1  100.0%          t _Builtins_ArrayMap
+      1  100.0%            JS: +_encodeKnownTuple /Users/joereuter/Clones/sscj/index.js:373:20
+     68   46.3%    JS: *fromObject node:buffer:537:20
+     68  100.0%      JS: *_encodeString /Users/joereuter/Clones/sscj/index.js:220:16
+     68  100.0%        JS: *_encodeValue /Users/joereuter/Clones/sscj/index.js:178:15
+     68  100.0%          JS: *_encodeKnownTuple /Users/joereuter/Clones/sscj/index.js:373:20
+     66   97.1%            JS: *_encodeArray /Users/joereuter/Clones/sscj/index.js:253:15
+      2    2.9%            JS: +_encodeArray /Users/joereuter/Clones/sscj/index.js:253:15
+
+    126    3.0%  t _Builtins_ArrayPrototypeJoin
+    125   99.2%    JS: *_encodeKnownTuple /Users/joereuter/Clones/sscj/index.js:373:20
+    123   98.4%      JS: *_encodeArray /Users/joereuter/Clones/sscj/index.js:253:15
+    123  100.0%        JS: *_encodeValue /Users/joereuter/Clones/sscj/index.js:178:15
+    123  100.0%          JS: *<anonymous> /Users/joereuter/Clones/sscj/index.js:308:32
+    123  100.0%            JS: *_encodeArray /Users/joereuter/Clones/sscj/index.js:253:15
+      2    1.6%      JS: +_encodeArray /Users/joereuter/Clones/sscj/index.js:253:15
+      2  100.0%        JS: *_encodeValue /Users/joereuter/Clones/sscj/index.js:178:15
+      2  100.0%          JS: *<anonymous> /Users/joereuter/Clones/sscj/index.js:308:32
+      2  100.0%            t _Builtins_ArrayMap
+
+    112    2.6%  JS: *_encodeValue /Users/joereuter/Clones/sscj/index.js:178:15
+     83   74.1%    JS: *_encodeKnownTuple /Users/joereuter/Clones/sscj/index.js:373:20
+     82   98.8%      JS: *_encodeArray /Users/joereuter/Clones/sscj/index.js:253:15
+     82  100.0%        JS: *_encodeValue /Users/joereuter/Clones/sscj/index.js:178:15
+     82  100.0%          JS: *<anonymous> /Users/joereuter/Clones/sscj/index.js:308:32
+     82  100.0%            JS: *_encodeArray /Users/joereuter/Clones/sscj/index.js:253:15
+      1    1.2%      JS: +_encodeArray /Users/joereuter/Clones/sscj/index.js:253:15
+      1  100.0%        JS: *_encodeValue /Users/joereuter/Clones/sscj/index.js:178:15
+      1  100.0%          JS: *<anonymous> /Users/joereuter/Clones/sscj/index.js:308:32
+      1  100.0%            t _Builtins_ArrayMap
+     16   14.3%    JS: *<anonymous> /Users/joereuter/Clones/sscj/index.js:308:32
+     15   93.8%      JS: *_encodeArray /Users/joereuter/Clones/sscj/index.js:253:15
+     15  100.0%        JS: *_encodeValue /Users/joereuter/Clones/sscj/index.js:178:15
+      9   60.0%          JS: *<anonymous> /Users/joereuter/Clones/sscj/index.js:170:38
+      9  100.0%            t _Builtins_ArrayMap
+      6   40.0%          JS: +<anonymous> /Users/joereuter/Clones/sscj/index.js:170:38
+      6  100.0%            t _Builtins_ArrayMap
+      1    6.3%      t _Builtins_ArrayMap
+      1  100.0%        JS: +_encodeArray /Users/joereuter/Clones/sscj/index.js:253:15
+      1  100.0%          JS: *_encodeValue /Users/joereuter/Clones/sscj/index.js:178:15
+      1  100.0%            JS: ^<anonymous> /Users/joereuter/Clones/sscj/index.js:170:38
+     11    9.8%    JS: *_encodeArray /Users/joereuter/Clones/sscj/index.js:253:15
+     11  100.0%      JS: *_encodeValue /Users/joereuter/Clones/sscj/index.js:178:15
+     10   90.9%        JS: *<anonymous> /Users/joereuter/Clones/sscj/index.js:308:32
+     10  100.0%          JS: *_encodeArray /Users/joereuter/Clones/sscj/index.js:253:15
+     10  100.0%            JS: *_encodeValue /Users/joereuter/Clones/sscj/index.js:178:15
+      1    9.1%        JS: *<anonymous> /Users/joereuter/Clones/sscj/index.js:170:38
+      1  100.0%          t _Builtins_ArrayMap
+      1  100.0%            JS: +_buildValuePayload /Users/joereuter/Clones/sscj/index.js:169:21
+
+    107    2.5%  JS: *_decodeArray /Users/joereuter/Clones/sscj/index.js:648:15
+    107  100.0%    JS: *_decodeValue /Users/joereuter/Clones/sscj/index.js:571:15
+     99   92.5%      JS: *_decodeArray /Users/joereuter/Clones/sscj/index.js:648:15
+     99  100.0%        JS: *_decodeValue /Users/joereuter/Clones/sscj/index.js:571:15
+     82   82.8%          JS: +_parseValuePayload /Users/joereuter/Clones/sscj/index.js:546:21
+     44   53.7%            JS: +decode /Users/joereuter/Clones/sscj/index.js:89:9
+     38   46.3%            JS: ^decode /Users/joereuter/Clones/sscj/index.js:89:9
+     17   17.2%          JS: ^_parseValuePayload /Users/joereuter/Clones/sscj/index.js:546:21
+     17  100.0%            JS: ^decode /Users/joereuter/Clones/sscj/index.js:89:9
+      8    7.5%      JS: +_parseValuePayload /Users/joereuter/Clones/sscj/index.js:546:21
+      5   62.5%        JS: +decode /Users/joereuter/Clones/sscj/index.js:89:9
+      5  100.0%          JS: ~runScenario /Users/joereuter/Clones/sscj/run-for-profiler.js:30:21
+      5  100.0%            JS: ~runForProfiler /Users/joereuter/Clones/sscj/run-for-profiler.js:5:24
+      3   37.5%        JS: ^decode /Users/joereuter/Clones/sscj/index.js:89:9
+      3  100.0%          JS: ~runScenario /Users/joereuter/Clones/sscj/run-for-profiler.js:30:21
+      3  100.0%            JS: ~runForProfiler /Users/joereuter/Clones/sscj/run-for-profiler.js:5:24
+
+    101    2.4%  JS: *from node:buffer:298:28
+     47   46.5%    JS: *_encodeKnownTuple /Users/joereuter/Clones/sscj/index.js:373:20
+     45   95.7%      JS: *_encodeArray /Users/joereuter/Clones/sscj/index.js:253:15
+     45  100.0%        JS: *_encodeValue /Users/joereuter/Clones/sscj/index.js:178:15
+     45  100.0%          JS: *<anonymous> /Users/joereuter/Clones/sscj/index.js:308:32
+     45  100.0%            JS: *_encodeArray /Users/joereuter/Clones/sscj/index.js:253:15
+      1    2.1%      JS: ^_encodeArray /Users/joereuter/Clones/sscj/index.js:253:15
+      1  100.0%        JS: *_encodeValue /Users/joereuter/Clones/sscj/index.js:178:15
+      1  100.0%          JS: *<anonymous> /Users/joereuter/Clones/sscj/index.js:308:32
+      1  100.0%            t _Builtins_ArrayMap
+      1    2.1%      JS: +_encodeArray /Users/joereuter/Clones/sscj/index.js:253:15
+      1  100.0%        JS: *_encodeValue /Users/joereuter/Clones/sscj/index.js:178:15
+      1  100.0%          JS: *<anonymous> /Users/joereuter/Clones/sscj/index.js:308:32
+      1  100.0%            t _Builtins_ArrayMap
+     28   27.7%    JS: *_encodeString /Users/joereuter/Clones/sscj/index.js:220:16
+     28  100.0%      JS: *_encodeValue /Users/joereuter/Clones/sscj/index.js:178:15
+     28  100.0%        JS: *_encodeKnownTuple /Users/joereuter/Clones/sscj/index.js:373:20
+     28  100.0%          JS: *_encodeArray /Users/joereuter/Clones/sscj/index.js:253:15
+     28  100.0%            JS: *_encodeValue /Users/joereuter/Clones/sscj/index.js:178:15
+     22   21.8%    JS: *_encodeValue /Users/joereuter/Clones/sscj/index.js:178:15
+     22  100.0%      JS: *_encodeKnownTuple /Users/joereuter/Clones/sscj/index.js:373:20
+     21   95.5%        JS: *_encodeArray /Users/joereuter/Clones/sscj/index.js:253:15
+     21  100.0%          JS: *_encodeValue /Users/joereuter/Clones/sscj/index.js:178:15
+     21  100.0%            JS: *<anonymous> /Users/joereuter/Clones/sscj/index.js:308:32
+      1    4.5%        JS: +_encodeArray /Users/joereuter/Clones/sscj/index.js:253:15
+      1  100.0%          JS: *_encodeValue /Users/joereuter/Clones/sscj/index.js:178:15
+      1  100.0%            JS: *<anonymous> /Users/joereuter/Clones/sscj/index.js:308:32
+      3    3.0%    JS: *_encodeArray /Users/joereuter/Clones/sscj/index.js:253:15
+      3  100.0%      JS: *_encodeValue /Users/joereuter/Clones/sscj/index.js:178:15
+      3  100.0%        JS: *<anonymous> /Users/joereuter/Clones/sscj/index.js:308:32
+      3  100.0%          JS: *_encodeArray /Users/joereuter/Clones/sscj/index.js:253:15
+      3  100.0%            JS: *_encodeValue /Users/joereuter/Clones/sscj/index.js:178:15
+
+     75    1.8%  T __kernelrpc_mach_port_set_attributes
+      6    8.0%    t _Builtins_TypedArrayConstructor
+      6  100.0%      JS: *createPool node:buffer:155:20
+      6  100.0%        JS: *fromString node:buffer:480:20
+      6  100.0%          JS: *_encodeString /Users/joereuter/Clones/sscj/index.js:220:16
+      6  100.0%            JS: *_encodeValue /Users/joereuter/Clones/sscj/index.js:178:15
+      1    1.3%    JS: *FastBuffer node:internal/buffer:960:14
+      1  100.0%      JS: +createPool node:buffer:155:20
+      1  100.0%        JS: *fromString node:buffer:480:20
+      1  100.0%          JS: *_encodeString /Users/joereuter/Clones/sscj/index.js:220:16
+      1  100.0%            JS: *_encodeValue /Users/joereuter/Clones/sscj/index.js:178:15
+
+     74    1.7%  t _Builtins_CallApiCallbackOptimizedNoProfiling
+     26   35.1%    JS: *_encodeString /Users/joereuter/Clones/sscj/index.js:220:16
+     26  100.0%      JS: *_encodeValue /Users/joereuter/Clones/sscj/index.js:178:15
+     26  100.0%        JS: *_encodeKnownTuple /Users/joereuter/Clones/sscj/index.js:373:20
+     25   96.2%          JS: *_encodeArray /Users/joereuter/Clones/sscj/index.js:253:15
+     25  100.0%            JS: *_encodeValue /Users/joereuter/Clones/sscj/index.js:178:15
+      1    3.8%          JS: +_encodeArray /Users/joereuter/Clones/sscj/index.js:253:15
+      1  100.0%            JS: *_encodeValue /Users/joereuter/Clones/sscj/index.js:178:15
+     14   18.9%    JS: *from node:buffer:298:28
+      7   50.0%      JS: *_encodeKnownTuple /Users/joereuter/Clones/sscj/index.js:373:20
+      7  100.0%        JS: *_encodeArray /Users/joereuter/Clones/sscj/index.js:253:15
+      7  100.0%          JS: *_encodeValue /Users/joereuter/Clones/sscj/index.js:178:15
+      7  100.0%            JS: *<anonymous> /Users/joereuter/Clones/sscj/index.js:308:32
+      4   28.6%      JS: *_encodeValue /Users/joereuter/Clones/sscj/index.js:178:15
+      4  100.0%        JS: *_encodeKnownTuple /Users/joereuter/Clones/sscj/index.js:373:20
+      4  100.0%          JS: *_encodeArray /Users/joereuter/Clones/sscj/index.js:253:15
+      4  100.0%            JS: *_encodeValue /Users/joereuter/Clones/sscj/index.js:178:15
+      3   21.4%      JS: *_encodeString /Users/joereuter/Clones/sscj/index.js:220:16
+      3  100.0%        JS: *_encodeValue /Users/joereuter/Clones/sscj/index.js:178:15
+      3  100.0%          JS: *_encodeKnownTuple /Users/joereuter/Clones/sscj/index.js:373:20
+      3  100.0%            JS: *_encodeArray /Users/joereuter/Clones/sscj/index.js:253:15
+     11   14.9%    JS: *toString node:buffer:835:46
+     11  100.0%      JS: *_decodeValue /Users/joereuter/Clones/sscj/index.js:571:15
+     11  100.0%        JS: *_decodeArray /Users/joereuter/Clones/sscj/index.js:648:15
+     11  100.0%          JS: *_decodeValue /Users/joereuter/Clones/sscj/index.js:571:15
+     11  100.0%            JS: *_decodeArray /Users/joereuter/Clones/sscj/index.js:648:15
+      9   12.2%    JS: *_encodeValue /Users/joereuter/Clones/sscj/index.js:178:15
+      9  100.0%      JS: *_encodeKnownTuple /Users/joereuter/Clones/sscj/index.js:373:20
+      9  100.0%        JS: *_encodeArray /Users/joereuter/Clones/sscj/index.js:253:15
+      9  100.0%          JS: *_encodeValue /Users/joereuter/Clones/sscj/index.js:178:15
+      9  100.0%            JS: *<anonymous> /Users/joereuter/Clones/sscj/index.js:308:32
+      9   12.2%    JS: *_encodeKnownTuple /Users/joereuter/Clones/sscj/index.js:373:20
+      9  100.0%      JS: *_encodeArray /Users/joereuter/Clones/sscj/index.js:253:15
+      9  100.0%        JS: *_encodeValue /Users/joereuter/Clones/sscj/index.js:178:15
+      9  100.0%          JS: *<anonymous> /Users/joereuter/Clones/sscj/index.js:308:32
+      9  100.0%            JS: *_encodeArray /Users/joereuter/Clones/sscj/index.js:253:15
+      5    6.8%    JS: *_decodeValue /Users/joereuter/Clones/sscj/index.js:571:15
+      5  100.0%      JS: *_decodeArray /Users/joereuter/Clones/sscj/index.js:648:15
+      5  100.0%        JS: *_decodeValue /Users/joereuter/Clones/sscj/index.js:571:15
+      5  100.0%          JS: *_decodeArray /Users/joereuter/Clones/sscj/index.js:648:15
+      5  100.0%            JS: *_decodeValue /Users/joereuter/Clones/sscj/index.js:571:15
+
+     66    1.5%  t _Builtins_MapPrototypeSet
+     54   81.8%    JS: *_encodeString /Users/joereuter/Clones/sscj/index.js:220:16
+     54  100.0%      JS: *_encodeValue /Users/joereuter/Clones/sscj/index.js:178:15
+     54  100.0%        JS: *_encodeKnownTuple /Users/joereuter/Clones/sscj/index.js:373:20
+     53   98.1%          JS: *_encodeArray /Users/joereuter/Clones/sscj/index.js:253:15
+     53  100.0%            JS: *_encodeValue /Users/joereuter/Clones/sscj/index.js:178:15
+      1    1.9%          JS: +_encodeArray /Users/joereuter/Clones/sscj/index.js:253:15
+      1  100.0%            JS: *_encodeValue /Users/joereuter/Clones/sscj/index.js:178:15
+      8   12.1%    JS: *_decodeValue /Users/joereuter/Clones/sscj/index.js:571:15
+      8  100.0%      JS: *_decodeArray /Users/joereuter/Clones/sscj/index.js:648:15
+      8  100.0%        JS: *_decodeValue /Users/joereuter/Clones/sscj/index.js:571:15
+      8  100.0%          JS: *_decodeArray /Users/joereuter/Clones/sscj/index.js:648:15
+      8  100.0%            JS: *_decodeValue /Users/joereuter/Clones/sscj/index.js:571:15
+      4    6.1%    JS: *_encodeValue /Users/joereuter/Clones/sscj/index.js:178:15
+      4  100.0%      JS: *_encodeKnownTuple /Users/joereuter/Clones/sscj/index.js:373:20
+      4  100.0%        JS: *_encodeArray /Users/joereuter/Clones/sscj/index.js:253:15
+      4  100.0%          JS: *_encodeValue /Users/joereuter/Clones/sscj/index.js:178:15
+      4  100.0%            JS: *<anonymous> /Users/joereuter/Clones/sscj/index.js:308:32
+
+     60    1.4%  t _Builtins_GrowFastSmiOrObjectElements
+     25   41.7%    JS: *_encodeValue /Users/joereuter/Clones/sscj/index.js:178:15
+     24   96.0%      JS: *_encodeKnownTuple /Users/joereuter/Clones/sscj/index.js:373:20
+     23   95.8%        JS: *_encodeArray /Users/joereuter/Clones/sscj/index.js:253:15
+     23  100.0%          JS: *_encodeValue /Users/joereuter/Clones/sscj/index.js:178:15
+     23  100.0%            JS: *<anonymous> /Users/joereuter/Clones/sscj/index.js:308:32
+      1    4.2%        JS: +_encodeArray /Users/joereuter/Clones/sscj/index.js:253:15
+      1  100.0%          JS: *_encodeValue /Users/joereuter/Clones/sscj/index.js:178:15
+      1  100.0%            JS: *<anonymous> /Users/joereuter/Clones/sscj/index.js:308:32
+      1    4.0%      JS: +<anonymous> /Users/joereuter/Clones/sscj/index.js:170:38
+      1  100.0%        t _Builtins_ArrayMap
+      1  100.0%          JS: +_buildValuePayload /Users/joereuter/Clones/sscj/index.js:169:21
+      1  100.0%            JS: ^encode /Users/joereuter/Clones/sscj/index.js:44:9
+     21   35.0%    JS: *_encodeArray /Users/joereuter/Clones/sscj/index.js:253:15
+     21  100.0%      JS: *_encodeValue /Users/joereuter/Clones/sscj/index.js:178:15
+     21  100.0%        JS: *<anonymous> /Users/joereuter/Clones/sscj/index.js:308:32
+     21  100.0%          JS: *_encodeArray /Users/joereuter/Clones/sscj/index.js:253:15
+     21  100.0%            JS: *_encodeValue /Users/joereuter/Clones/sscj/index.js:178:15
+     13   21.7%    JS: *_encodeString /Users/joereuter/Clones/sscj/index.js:220:16
+     13  100.0%      JS: *_encodeValue /Users/joereuter/Clones/sscj/index.js:178:15
+     13  100.0%        JS: *_encodeKnownTuple /Users/joereuter/Clones/sscj/index.js:373:20
+     13  100.0%          JS: *_encodeArray /Users/joereuter/Clones/sscj/index.js:253:15
+     13  100.0%            JS: *_encodeValue /Users/joereuter/Clones/sscj/index.js:178:15
+      1    1.7%    JS: +_encodeArray /Users/joereuter/Clones/sscj/index.js:253:15
+      1  100.0%      JS: *_encodeValue /Users/joereuter/Clones/sscj/index.js:178:15
+      1  100.0%        JS: *<anonymous> /Users/joereuter/Clones/sscj/index.js:308:32
+      1  100.0%          t _Builtins_ArrayMap
+      1  100.0%            JS: +_encodeArray /Users/joereuter/Clones/sscj/index.js:253:15
+
+     49    1.1%  JS: *encode /Users/joereuter/Clones/sscj/node_modules/varint/encode.js:8:16
+     27   55.1%    JS: *_encodeValue /Users/joereuter/Clones/sscj/index.js:178:15
+     27  100.0%      JS: *_encodeKnownTuple /Users/joereuter/Clones/sscj/index.js:373:20
+     27  100.0%        JS: *_encodeArray /Users/joereuter/Clones/sscj/index.js:253:15
+     27  100.0%          JS: *_encodeValue /Users/joereuter/Clones/sscj/index.js:178:15
+     27  100.0%            JS: *<anonymous> /Users/joereuter/Clones/sscj/index.js:308:32
+     22   44.9%    JS: *_encodeString /Users/joereuter/Clones/sscj/index.js:220:16
+     22  100.0%      JS: *_encodeValue /Users/joereuter/Clones/sscj/index.js:178:15
+     22  100.0%        JS: *_encodeKnownTuple /Users/joereuter/Clones/sscj/index.js:373:20
+     21   95.5%          JS: *_encodeArray /Users/joereuter/Clones/sscj/index.js:253:15
+     21  100.0%            JS: *_encodeValue /Users/joereuter/Clones/sscj/index.js:178:15
+      1    4.5%          JS: +_encodeArray /Users/joereuter/Clones/sscj/index.js:253:15
+      1  100.0%            JS: *_encodeValue /Users/joereuter/Clones/sscj/index.js:178:15
+
