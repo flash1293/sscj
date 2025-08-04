@@ -17,12 +17,12 @@ function runForProfiler() {
   // runScenario('aggVisualization', esData.aggVisualization, 100);
   
   // // Scenario 3: ESQL
-  // console.log('=== ESQL Scenario ===');
-  // runScenario('esql', esData.esql, 100);
+  console.log('=== ESQL Scenario ===');
+  runScenario('esql', esData.esql, 1000);
   
   // Scenario 4: ESQL Columnar
-  console.log('=== ESQL COLUMNAR Scenario ===');
-  runScenario('esql_columnar', esData.esql_columnar, 1000); // Fewer iterations for large data
+  // console.log('=== ESQL COLUMNAR Scenario ===');
+  // runScenario('esql_columnar', esData.esql_columnar, 1000); // Fewer iterations for large data
   
   console.log('\nProfiling complete. Use Node.js profiler to analyze performance.');
 }

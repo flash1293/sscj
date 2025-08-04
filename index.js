@@ -1,4 +1,3 @@
-
 const varint = require('varint');
 
 const TYPE_CODES = {
@@ -36,9 +35,17 @@ class SSCJ {
     this.knownTuples = new Map(); // For short array schemas
     this.nextTupleId = 1;
     this.tuplesSent = new Set();
+    this.stringTable = new Map();
+    this.stringCounts = new Map();
+    this.nextStringId = 0;
   }
 
   encode(obj) {
+    // Reset string table per message
+    this.stringTable = new Map();
+    this.stringCounts = new Map();
+    this.nextStringId = 0;
+
     const schemaId = this._getSchemaId(obj);
     const schema = this.schemas.get(schemaId);
 
@@ -62,6 +69,10 @@ class SSCJ {
   }
 
   decode(buffer) {
+    // Reset string table per message
+    this.stringTable = new Map();
+    this.stringCounts = new Map();
+
     const header = this._parseHeader(buffer.readUInt8(0));
     let offset = 1;
 
@@ -99,10 +110,9 @@ class SSCJ {
     const fieldCount = Buffer.from(varint.encode(schema.fields.length));
 
     const fieldDefs = schema.fields.map(field => {
-      const keyLength = Buffer.from(varint.encode(field.key.length));
-      const key = Buffer.from(field.key, 'utf-8');
+      const keyEncoded = this._encodeString(field.key);
       const typeCode = Buffer.from([TYPE_CODES[field.type]]);
-      return Buffer.concat([keyLength, key, typeCode]);
+      return Buffer.concat([keyEncoded, typeCode]);
     });
 
     return Buffer.concat([schemaId, fieldCount, ...fieldDefs]);
@@ -133,10 +143,7 @@ class SSCJ {
       case 'null':
         return Buffer.alloc(0);
       case 'string':
-        const byteLength = Buffer.byteLength(value, 'utf-8');
-        const strLen = Buffer.from(varint.encode(byteLength));
-        const str = Buffer.from(value, 'utf-8');
-        return Buffer.concat([strLen, str]);
+        return this._encodeString(value);
       case 'object':
         const innerSchemaId = this._getSchemaId(value);
         const innerSchema = this.schemas.get(innerSchemaId);
@@ -159,6 +166,38 @@ class SSCJ {
         return this._encodeArray(value);
       default:
         throw new Error(`Unsupported type: ${type}`);
+    }
+  }
+
+  _encodeString(value) {
+    // Count occurrences
+    const currentCount = (this.stringCounts.get(value) || 0) + 1;
+    this.stringCounts.set(value, currentCount);
+    
+    // Only use backreferences from the 4th occurrence onwards
+    if (currentCount >= 4 && this.stringTable.has(value)) {
+      const id = this.stringTable.get(value);
+      return Buffer.concat([
+        Buffer.from([0xF0]), // back-ref marker
+        Buffer.from(varint.encode(id))
+      ]);
+    } else if (currentCount === 4) {
+      // Fourth occurrence - start using backreferences, add to table
+      const id = this.nextStringId++;
+      this.stringTable.set(value, id);
+      const strBuf = Buffer.from(value, 'utf-8');
+      return Buffer.concat([
+        Buffer.from([0xF1]), // new string marker
+        Buffer.from(varint.encode(id)),
+        Buffer.from(varint.encode(strBuf.length)),
+        strBuf
+      ]);
+    } else {
+      // First 3 occurrences - encode normally without backreferences
+      const byteLength = Buffer.byteLength(value, 'utf-8');
+      const strLen = Buffer.from(varint.encode(byteLength));
+      const str = Buffer.from(value, 'utf-8');
+      return Buffer.concat([strLen, str]);
     }
   }
 
@@ -441,11 +480,8 @@ class SSCJ {
 
     const fields = [];
     for (let i = 0; i < fieldCount; i++) {
-      const keyLength = varint.decode(buffer, offset);
-      offset += varint.decode.bytes;
-
-      const key = buffer.toString('utf-8', offset, offset + keyLength);
-      offset += keyLength;
+      const { value: key, bytesRead: keyBytesRead } = this._decodeString(buffer, offset);
+      offset += keyBytesRead;
 
       const typeCode = buffer.readUInt8(offset++);
       const type = Object.keys(TYPE_CODES).find(key => TYPE_CODES[key] === typeCode);
@@ -498,10 +534,7 @@ class SSCJ {
       case 'null':
         return { value: null, bytesRead: 0 };
       case 'string':
-        const strByteLen = varint.decode(buffer, offset);
-        const strOffset = offset + varint.decode.bytes;
-        const strValue = buffer.toString('utf-8', strOffset, strOffset + strByteLen);
-        return { value: strValue, bytesRead: varint.decode.bytes + strByteLen };
+        return this._decodeString(buffer, offset);
       case 'object':
         const objHeaderByte = buffer.readUInt8(offset++);
         const objHeader = this._parseHeader(objHeaderByte);
@@ -528,6 +561,37 @@ class SSCJ {
         return this._decodeArray(buffer, offset);
       default:
         throw new Error(`Unsupported type: ${type}`);
+    }
+  }
+
+  _decodeString(buffer, offset) {
+    const firstByte = buffer.readUInt8(offset);
+    
+    if (firstByte === 0xF0) {
+      // Backreference - existing string
+      offset++;
+      const id = varint.decode(buffer, offset);
+      const idBytes = varint.decode.bytes;
+      return { value: this.stringTable.get(id), bytesRead: 1 + idBytes };
+    } else if (firstByte === 0xF1) {
+      // New string with backreference - add to table
+      offset++;
+      const id = varint.decode(buffer, offset);
+      const idBytes = varint.decode.bytes;
+      offset += idBytes;
+      const len = varint.decode(buffer, offset);
+      const lenBytes = varint.decode.bytes;
+      offset += lenBytes;
+      const str = buffer.toString('utf-8', offset, offset + len);
+      this.stringTable.set(id, str);
+      return { value: str, bytesRead: 1 + idBytes + lenBytes + len };
+    } else {
+      // Old format - length-prefixed string (no backreference)
+      const len = varint.decode(buffer, offset);
+      const lenBytes = varint.decode.bytes;
+      offset += lenBytes;
+      const str = buffer.toString('utf-8', offset, offset + len);
+      return { value: str, bytesRead: lenBytes + len };
     }
   }
 

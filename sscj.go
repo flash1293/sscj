@@ -37,6 +37,9 @@ type SSCJ struct {
 	knownTuples  map[uint32]*TupleSchema
 	nextTupleID  uint32
 	tuplesSent   map[uint32]bool
+	stringTable  map[string]uint32
+	stringCounts map[string]int
+	nextStringID uint32
 }
 
 // Schema represents a SSCJ schema definition
@@ -76,6 +79,9 @@ func NewSSCJ() *SSCJ {
 		knownTuples:  make(map[uint32]*TupleSchema),
 		nextTupleID:  1,
 		tuplesSent:   make(map[uint32]bool),
+		stringTable:  make(map[string]uint32),
+		stringCounts: make(map[string]int),
+		nextStringID: 0,
 	}
 }
 
@@ -412,10 +418,8 @@ func (s *SSCJ) buildSchemaDef(schema *Schema) []byte {
 	
 	// Write fields
 	for _, field := range schema.Fields {
-		// Key length
-		buf.Write(encodeVarint(uint32(len(field.Key))))
-		// Key bytes
-		buf.WriteString(field.Key)
+		// Key with backreferences
+		buf.Write(s.encodeString(field.Key))
 		// Type code
 		buf.WriteByte(field.Type)
 	}
@@ -449,8 +453,7 @@ func (s *SSCJ) encodeValue(value interface{}, valueType uint8) []byte {
 		// No payload for null
 	case TypeString:
 		str := value.(string)
-		buf.Write(encodeVarint(uint32(len(str))))
-		buf.WriteString(str)
+		return s.encodeString(str)
 	case TypeArray:
 		return s.encodeArray(value.([]interface{}))
 	case TypeObject:
@@ -460,6 +463,84 @@ func (s *SSCJ) encodeValue(value interface{}, valueType uint8) []byte {
 	}
 	
 	return buf.Bytes()
+}
+
+// encodeString encodes a string with backreference support
+func (s *SSCJ) encodeString(value string) []byte {
+	var buf bytes.Buffer
+	
+	// Count occurrences
+	currentCount := s.stringCounts[value] + 1
+	s.stringCounts[value] = currentCount
+	
+	// Only use backreferences from the 4th occurrence onwards
+	if currentCount >= 4 {
+		if id, exists := s.stringTable[value]; exists {
+			// String already in table, use backreference
+			buf.WriteByte(0xF0) // back-ref marker
+			buf.Write(encodeVarint(id))
+		} else {
+			// Fourth occurrence - start using backreferences, add to table
+			id := s.nextStringID
+			s.nextStringID++
+			s.stringTable[value] = id
+			
+			buf.WriteByte(0xF1) // new string marker
+			buf.Write(encodeVarint(id))
+			buf.Write(encodeVarint(uint32(len(value))))
+			buf.WriteString(value)
+		}
+	} else {
+		// First 3 occurrences - encode normally without backreferences
+		buf.Write(encodeVarint(uint32(len(value))))
+		buf.WriteString(value)
+	}
+	
+	return buf.Bytes()
+}
+
+// decodeString decodes a string with backreference support
+func (s *SSCJ) decodeString(data []byte) (string, int) {
+	offset := 0
+	firstByte := data[offset]
+	
+	if firstByte == 0xF0 {
+		// Backreference - existing string
+		offset++
+		id, consumed := decodeVarint(data[offset:])
+		offset += consumed
+		
+		// Look up string by ID - need reverse map
+		for str, strID := range s.stringTable {
+			if strID == id {
+				return str, offset
+			}
+		}
+		panic(fmt.Sprintf("Unknown string ID: %d", id))
+	} else if firstByte == 0xF1 {
+		// New string with backreference - add to table
+		offset++
+		id, consumed := decodeVarint(data[offset:])
+		offset += consumed
+		
+		length, consumed := decodeVarint(data[offset:])
+		offset += consumed
+		
+		str := string(data[offset : offset+int(length)])
+		offset += int(length)
+		
+		s.stringTable[str] = id
+		return str, offset
+	} else {
+		// Old format - length-prefixed string (no backreference)
+		length, consumed := decodeVarint(data[offset:])
+		offset += consumed
+		
+		str := string(data[offset : offset+int(length)])
+		offset += int(length)
+		
+		return str, offset
+	}
 }
 
 // encodeArray encodes an array with homogeneous detection and bulk optimizations
@@ -586,6 +667,11 @@ func (s *SSCJ) encodeObject(obj map[string]interface{}) []byte {
 
 // Encode encodes a Go value to SSCJ format
 func (s *SSCJ) Encode(data interface{}) ([]byte, error) {
+	// Reset string table and counts per message
+	s.stringTable = make(map[string]uint32)
+	s.stringCounts = make(map[string]int)
+	s.nextStringID = 0
+	
 	switch v := data.(type) {
 	case map[string]interface{}:
 		return s.encodeObject(v), nil
@@ -620,13 +706,9 @@ func (s *SSCJ) parseSchemaDef(data []byte) (*Schema, int) {
 	// Read fields
 	var fields []Field
 	for i := 0; i < int(fieldCount); i++ {
-		// Key length
-		keyLen, consumed := decodeVarint(data[offset:])
+		// Key with backreferences
+		key, consumed := s.decodeString(data[offset:])
 		offset += consumed
-		
-		// Key string
-		key := string(data[offset : offset+int(keyLen)])
-		offset += int(keyLen)
 		
 		// Type code
 		typeCode := data[offset]
@@ -673,10 +755,8 @@ func (s *SSCJ) decodeValue(data []byte, valueType uint8) (interface{}, int) {
 	case TypeNull:
 		return nil, offset
 	case TypeString:
-		strLen, consumed := decodeVarint(data[offset:])
-		offset += consumed
-		str := string(data[offset : offset+int(strLen)])
-		return str, offset + int(strLen)
+		str, consumed := s.decodeString(data[offset:])
+		return str, offset + consumed
 	case TypeArray:
 		return s.decodeArray(data[offset:])
 	case TypeObject:
@@ -783,6 +863,10 @@ func (s *SSCJ) decodeObject(data []byte) (map[string]interface{}, int) {
 
 // Decode decodes SSCJ format to Go value
 func (s *SSCJ) Decode(data []byte) (interface{}, error) {
+	// Reset string table and counts per message
+	s.stringTable = make(map[string]uint32)
+	s.stringCounts = make(map[string]int)
+	
 	// Parse header
 	header := s.parseHeader(data[0])
 	offset := 1
