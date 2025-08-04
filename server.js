@@ -3,7 +3,7 @@ const bodyParser = require('body-parser');
 const SSCJ = require('./index');
 
 const app = express();
-const port = 3000;
+const port = 10000;
 
 const sscj = new SSCJ();
 

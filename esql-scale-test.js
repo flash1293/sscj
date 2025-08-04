@@ -160,10 +160,10 @@ if (require.main === module) {
   // Test at different scales
   performanceTest(100, "Small Scale");
   performanceTest(1000, "Medium Scale");  
-  performanceTest(3000, "Benchmark Scale");
+  performanceTest(10000, "Benchmark Scale");
   
   // Test without known tuples
-  const withoutTuples = testWithoutKnownTuples(3000);
+  const withoutTuples = testWithoutKnownTuples(10000);
   console.log(`\nKnown tuples overhead analysis:`);
   console.log(`Without tuples decode: ${withoutTuples.decode.toFixed(2)}ms`);
 }

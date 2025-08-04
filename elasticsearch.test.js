@@ -181,7 +181,7 @@ describe('Elasticsearch Data Shape Tests', () => {
     });
   });
 
-  describe('ESQL Scenario (3000 rows)', () => {
+  describe('ESQL Scenario (10000 rows)', () => {
     test('should encode and decode ESQL response correctly', () => {
       const esqlData = esData.esql;
       
@@ -191,7 +191,7 @@ describe('Elasticsearch Data Shape Tests', () => {
       expect(Array.isArray(esqlData.columns)).toBe(true);
       expect(Array.isArray(esqlData.values)).toBe(true);
       expect(esqlData.columns).toHaveLength(7);  // Updated for floating point columns
-      expect(esqlData.values).toHaveLength(3000);
+      expect(esqlData.values).toHaveLength(10000);
       
       // Test column structure
       const sampleColumn = esqlData.columns[0];
@@ -210,7 +210,7 @@ describe('Elasticsearch Data Shape Tests', () => {
       // Verify the decoded structure
       expect(decoded).toEqual(esqlData);
       expect(decoded.columns).toHaveLength(7);  // Updated for floating point columns
-      expect(decoded.values).toHaveLength(3000);
+      expect(decoded.values).toHaveLength(10000);
       expect(decoded.values[0]).toHaveLength(7);  // Updated for floating point columns
     });
 
@@ -265,7 +265,7 @@ describe('Elasticsearch Data Shape Tests', () => {
     });
   });
   
-  describe('ESQL Columnar scenario (3000 rows)', () => {
+  describe('ESQL Columnar scenario (10000 rows)', () => {
     test('should encode and decode ESQL columnar response correctly', () => {
       const esqlColData = esData.esql_columnar;
       // Verify the structure before encoding
@@ -275,7 +275,7 @@ describe('Elasticsearch Data Shape Tests', () => {
       expect(Array.isArray(esqlColData.values)).toBe(true);
       expect(esqlColData.columns).toHaveLength(7);
       expect(esqlColData.values).toHaveLength(7); // 7 columns
-      expect(esqlColData.values[0]).toHaveLength(3000); // Each column has 3000 values
+      expect(esqlColData.values[0]).toHaveLength(10000); // Each column has 10000 values
 
       // Test column structure
       const sampleColumn = esqlColData.columns[0];
@@ -285,7 +285,7 @@ describe('Elasticsearch Data Shape Tests', () => {
       // Test columnar structure
       for (let i = 0; i < esqlColData.values.length; i++) {
         expect(Array.isArray(esqlColData.values[i])).toBe(true);
-        expect(esqlColData.values[i]).toHaveLength(3000);
+        expect(esqlColData.values[i]).toHaveLength(10000);
       }
 
       // Encode and decode
@@ -296,7 +296,7 @@ describe('Elasticsearch Data Shape Tests', () => {
       expect(decoded).toEqual(esqlColData);
       expect(decoded.columns).toHaveLength(7);
       expect(decoded.values).toHaveLength(7);
-      expect(decoded.values[0]).toHaveLength(3000);
+      expect(decoded.values[0]).toHaveLength(10000);
     });
 
     test('should handle mixed data types in ESQL columnar columns correctly', () => {

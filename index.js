@@ -23,6 +23,7 @@ const TYPE_CODES = {
 const ARRAY_TYPE_CODES = {
   homogeneous: 0xA0,
   known_tuple: 0xB0,  // Avoids conflict with homogeneous arrays (0xA0-0xA8) and schema flag (0xB0 & 0x08 = 0)
+  repeated_tuple: 0xC0, // New: array of arrays with same tuple pattern
   object: 0xA7,
   mixed: 0xAF,
 };
@@ -263,6 +264,28 @@ class SSCJ {
       return Buffer.from([ARRAY_TYPE_CODES.mixed, 0]);
     }
 
+    // Check for repeated tuple pattern - array of arrays with same tuple structure
+    if (arr.length > 1 && Array.isArray(arr[0]) && arr[0].length < 10) {
+      const firstTupleId = this._getTupleSchemaId(arr[0]);
+      let allSameTuple = true;
+      
+      for (let i = 1; i < arr.length; i++) {
+        if (!Array.isArray(arr[i]) || arr[i].length !== arr[0].length) {
+          allSameTuple = false;
+          break;
+        }
+        const tupleId = this._getTupleSchemaId(arr[i]);
+        if (tupleId !== firstTupleId) {
+          allSameTuple = false;
+          break;
+        }
+      }
+      
+      if (allSameTuple) {
+        return this._encodeRepeatedTuple(arr, firstTupleId);
+      }
+    }
+
     // Known tuple optimization for short arrays
     if (arr.length < 10) {
       return this._encodeKnownTuple(arr);
@@ -405,6 +428,38 @@ class SSCJ {
     return Buffer.concat([header, schemaDef, ...values]);
   }
 
+  _encodeRepeatedTuple(arrayOfArrays, tupleId) {
+    const tupleSchema = this.knownTuples.get(tupleId);
+    
+    let header;
+    let schemaDef;
+    
+    if (this.tuplesSent.has(tupleId)) {
+      // Tuple schema already sent, only send tuple ID
+      header = Buffer.from([ARRAY_TYPE_CODES.repeated_tuple]);
+      schemaDef = Buffer.from(varint.encode(tupleId));
+    } else {
+      // Send full tuple schema definition
+      header = Buffer.from([ARRAY_TYPE_CODES.repeated_tuple | 0x08]); // Schema flag
+      schemaDef = this._buildTupleSchemaDef(tupleSchema);
+      this.tuplesSent.add(tupleId);
+    }
+    
+    // Encode array count
+    const arrayCount = Buffer.from(varint.encode(arrayOfArrays.length));
+    
+    // Encode all values in flattened order according to tuple schema
+    const values = [];
+    for (let i = 0; i < arrayOfArrays.length; i++) {
+      for (let j = 0; j < tupleSchema.length; j++) {
+        const expectedType = tupleSchema.types[j];
+        values.push(this._encodeValue(arrayOfArrays[i][j], expectedType));
+      }
+    }
+    
+    return Buffer.concat([header, schemaDef, arrayCount, ...values]);
+  }
+
   _buildTupleSchemaDef(tupleSchema) {
     const tupleId = Buffer.from(varint.encode(tupleSchema.id));
     const length = Buffer.from(varint.encode(tupleSchema.length));
@@ -451,6 +506,52 @@ class SSCJ {
     }
     
     return { value: arr, bytesRead };
+  }
+
+  _decodeRepeatedTuple(buffer, offset, hasSchema) {
+    offset++; // Skip array type code
+    let bytesRead = 1;
+    let tupleSchema;
+    
+    if (hasSchema) {
+      // Parse tuple schema definition
+      const tupleInfo = this._parseTupleSchemaDef(buffer, offset);
+      tupleSchema = tupleInfo.schema;
+      bytesRead += tupleInfo.offset - offset;
+      offset = tupleInfo.offset;
+      this.knownTuples.set(tupleSchema.id, tupleSchema);
+    } else {
+      // Read tuple ID
+      const tupleId = varint.decode(buffer, offset);
+      offset += varint.decode.bytes;
+      bytesRead += varint.decode.bytes;
+      tupleSchema = this.knownTuples.get(tupleId);
+      
+      if (!tupleSchema) {
+        throw new Error(`Unknown tuple schema ID: ${tupleId}`);
+      }
+    }
+    
+    // Read array count
+    const arrayCount = varint.decode(buffer, offset);
+    offset += varint.decode.bytes;
+    bytesRead += varint.decode.bytes;
+    
+    // Decode values - we know the pattern and can decode efficiently
+    const arrayOfArrays = new Array(arrayCount);
+    for (let i = 0; i < arrayCount; i++) {
+      const arr = new Array(tupleSchema.length);
+      for (let j = 0; j < tupleSchema.length; j++) {
+        const expectedType = tupleSchema.types[j];
+        const { value, bytesRead: itemBytesRead } = this._decodeValue(buffer, offset, expectedType);
+        arr[j] = value;
+        offset += itemBytesRead;
+        bytesRead += itemBytesRead;
+      }
+      arrayOfArrays[i] = arr;
+    }
+    
+    return { value: arrayOfArrays, bytesRead };
   }
 
   _parseTupleSchemaDef(buffer, offset) {
@@ -662,6 +763,12 @@ class SSCJ {
     if (arrayTypeCode === ARRAY_TYPE_CODES.known_tuple || arrayTypeCode === (ARRAY_TYPE_CODES.known_tuple | 0x08)) {
       const hasSchema = (arrayTypeCode & 0x08) !== 0;
       return this._decodeKnownTuple(buffer, offset - 1, hasSchema);
+    }
+    
+    // Handle repeated tuple - array of arrays with same tuple pattern
+    if (arrayTypeCode === ARRAY_TYPE_CODES.repeated_tuple || arrayTypeCode === (ARRAY_TYPE_CODES.repeated_tuple | 0x08)) {
+      const hasSchema = (arrayTypeCode & 0x08) !== 0;
+      return this._decodeRepeatedTuple(buffer, offset - 1, hasSchema);
     }
     
     const length = varint.decode(buffer, offset);

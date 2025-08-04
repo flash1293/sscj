@@ -100,26 +100,26 @@ function profileSchemaPerformance() {
   console.timeEnd('Decode 100 mixed rows');
   
   // Test homogeneous vs mixed array performance
-  const homogeneousInts = Array.from({length: 3000}, (_, i) => i);
+  const homogeneousInts = Array.from({length: 10000}, (_, i) => i);
   const mixedRows = esqlData.values;
   
   console.log('\n5. Array Type Performance Comparison:');
   
-  console.time('Encode 3000 homogeneous integers');
+  console.time('Encode 10000 homogeneous integers');
   new SSCJ().encode(homogeneousInts);
-  console.timeEnd('Encode 3000 homogeneous integers');
+  console.timeEnd('Encode 10000 homogeneous integers');
   
-  console.time('Decode 3000 homogeneous integers');
+  console.time('Decode 10000 homogeneous integers');
   new SSCJ().decode(new SSCJ().encode(homogeneousInts));
-  console.timeEnd('Decode 3000 homogeneous integers');
+  console.timeEnd('Decode 10000 homogeneous integers');
   
-  console.time('Encode 3000 mixed rows');
+  console.time('Encode 10000 mixed rows');
   new SSCJ().encode(mixedRows);
-  console.timeEnd('Encode 3000 mixed rows');
+  console.timeEnd('Encode 10000 mixed rows');
   
-  console.time('Decode 3000 mixed rows');
+  console.time('Decode 10000 mixed rows');
   new SSCJ().decode(new SSCJ().encode(mixedRows));
-  console.timeEnd('Decode 3000 mixed rows');
+  console.timeEnd('Decode 10000 mixed rows');
 }
 
 if (require.main === module) {

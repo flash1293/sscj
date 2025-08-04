@@ -24,7 +24,7 @@ describe('SSCJ HTTP Integration Test', () => {
     const data = { name: 'Alice', age: 30 };
     const encoded = sscj.encode(data);
 
-    const response = await axios.post('http://localhost:3000', encoded, {
+    const response = await axios.post('http://localhost:10000', encoded, {
       headers: { 'Content-Type': 'application/octet-stream' },
       responseType: 'arraybuffer',
     });

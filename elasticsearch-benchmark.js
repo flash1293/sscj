@@ -115,7 +115,7 @@ function generateElasticsearchData() {
     }
   };
 
-  // 3. ESQL: 3000-row table with 7 columns (including floating point columns)
+  // 3. ESQL: 10000-row table with 7 columns (including floating point columns)
   datasets.esql = {
     columns: [
       { name: "timestamp", type: "datetime" },
@@ -126,7 +126,7 @@ function generateElasticsearchData() {
       { name: "response_time", type: "double" },
       { name: "cpu_usage", type: "double" }
     ],
-    values: Array.from({ length: 10_000 }, (_, i) => [
+    values: Array.from({ length: 10000 }, (_, i) => [
       randomDate(),
       `user_${Math.floor(i / 20) + 1}`,
       ["login", "logout", "view", "edit", "delete", "create"][i % 6],
@@ -150,13 +150,13 @@ function generateElasticsearchData() {
       { name: "cpu_usage", type: "double" }
     ],
     values: [
-      Array.from({ length: 3000 }, (_, i) => randomDate()),
-      Array.from({ length: 3000 }, (_, i) => `user_${Math.floor(i / 20) + 1}`),
-      Array.from({ length: 3000 }, (_, i) => ["login", "logout", "view", "edit", "delete", "create"][i % 6]),
-      Array.from({ length: 3000 }, (_, i) => Math.floor(Math.random() * 5000) + 10),
-      Array.from({ length: 3000 }, () => Math.random() > 0.1), // 90% success rate
-      Array.from({ length: 3000 }, () => Math.random() * 1000.0), // response_time floating point
-      Array.from({ length: 3000 }, () => Math.random() * 100.0)   // cpu_usage floating point
+      Array.from({ length: 10000 }, (_, i) => randomDate()),
+      Array.from({ length: 10000 }, (_, i) => `user_${Math.floor(i / 20) + 1}`),
+      Array.from({ length: 10000 }, (_, i) => ["login", "logout", "view", "edit", "delete", "create"][i % 6]),
+      Array.from({ length: 10000 }, (_, i) => Math.floor(Math.random() * 5000) + 10),
+      Array.from({ length: 10000 }, () => Math.random() > 0.1), // 90% success rate
+      Array.from({ length: 10000 }, () => Math.random() * 1000.0), // response_time floating point
+      Array.from({ length: 10000 }, () => Math.random() * 100.0)   // cpu_usage floating point
     ],
     response_time_ms: 234,
     took: 234
