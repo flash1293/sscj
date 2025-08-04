@@ -452,3 +452,9 @@ If a short array with similar values at similar indices is used (e.g. [number, n
 Make this a special case "known array" or so which are very similar to objects. Only create "known array" schemas for up to 10 items or so
 
 These optimizations should be added to the JS and the golang implementation (with validation of course!), then the benchmarks should be rerun and the results summarized. How much speedup can we get out of this? Are we beating cbor? Also, please add cbor to the golang benchmark as another competitor.
+
+## Step 11
+
+* Move the optimizations from the javascript version over to golang where it makes sense (array of known tuples, only encode backreference for string if there's more than 4)
+* Run the golang benchmark again
+* Create a new E2E benchmark that encodes in golang, then decodes in JS, and compare that to cbor and JSON as well
